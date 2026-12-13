@@ -379,6 +379,15 @@
 
   window.WCIRF_UI = window.WCIRF_UI || {};
 
+  /* The note that sits below every quiz result. The text is fixed by the shared
+     elements, so it lives here once rather than in each quiz script. */
+  window.WCIRF_UI.readingNote = function () {
+    return '<details class="pullout"><summary>How to read these numbers</summary><div class="pullout-body">' +
+      '<p>A figure such as &ldquo;24% more likely&rdquo; compares two groups. If 57% of one group reports a higher income against 46% of another, the first group&rsquo;s rate is 24% higher than the second (57% divided by 46%). Statisticians call this the incident risk ratio, and the increase expressed as a percentage is the percent relative effect. The purpose of this statistic is not to predict how often an outcome will happen (if you do X, then Y will happen Z percent of the time) but to identify the experiences that make an outcome more likely. The bigger the number, the more substantial the effect. Think of it like a bet: if you were told that doing something in particular made you 24% more likely to win, would you do it? All reported effects are statistically significant. The study interviewed people once and asked them to look back, so it shows an association between experiences and outcomes, not proof of cause. However, extensive research by others supports the importance of these experiences, from neuroscience (as reported in the book) to the other studies cited on this site. <a href="the-research.html">Read how the study was done</a>.</p>' +
+      '</div></details>' +
+      '<p>This study compared graduates who had more or less of each college experience, at every kind of college; it did not compare kinds of colleges. The results held for graduates of all types of colleges, big and small, private and public, prestigious and not, liberal arts and not. The result shows a few findings; <a href="what-matters.html">What Matters in College</a> shows them all, and The Research page explains more.</p>';
+  };
+
   /* Move the tab with this key to the front, say it is the reader's next move,
      and show it. Called by a quiz script after a result. */
   window.WCIRF_UI.showTab = function (key, mark) {

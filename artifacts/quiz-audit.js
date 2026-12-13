@@ -109,7 +109,7 @@ console.log('ok  In College: ' + collegePaths + ' answer paths and no-default');
 [
   ['Choosing', choosing.quiz.results, ['profile', 'lead', 'finding', 'numbers', 'ask', 'find', 'cant', 'try', 'list', 'support', 'closing']],
   ['Parents', data.parents.quiz.results, ['heading', 'lead', 'research', 'ask', 'child', 'other', 'try']],
-  ['In College', data.inCollege.quiz.results, ['heading', 'lead', 'questions', 'action']],
+  ['In College', data.inCollege.quiz.results, ['heading', 'lead', 'ask', 'try']],
   ['Faculty', data.faculty.quiz.results, ['heading', 'lead', 'questions', 'term']],
   ['College Leaders', data.leaders.quiz.results, ['heading', 'lead', 'research', 'questions', 'action']],
   ['Policymakers', data.policymakers.quiz.results, ['heading', 'lead', 'research', 'questions', 'action']]

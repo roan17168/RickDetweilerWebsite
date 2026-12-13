@@ -173,84 +173,35 @@
     }
   }
 
-  function applyPracticeState(scores, priorities, openHard, openCount) {
-    if (!practiceInitialized) return;
-    resetPractices();
-
-    /* A return visit or a shared link (#result=...) restores the result without answers,
-       so there are no scores. Keep the default card order in that case. */
-    var savedScores = scores || {};
-
+  /* After the check, the moves the reader has not made yet come first, in the
+     tab list, marked "Your next move". A return visit or a shared link
+     (#result=...) carries no scores, so the default order stands. */
+  function applyPracticeState(scores) {
     var data = root.WCIRF_IN_COLLEGE;
-    var scoreByCard = {};
-    if (data && data.quiz && Array.isArray(data.quiz.questions)) {
-      data.quiz.questions.forEach(function (question, index) {
-        scoreByCard[question.card] = typeof savedScores[index] === 'number' ? savedScores[index] : 0;
-      });
-    }
+    if (!data || !data.quiz || !Array.isArray(data.quiz.questions)) return;
+    if (!root.WCIRF_UI || typeof root.WCIRF_UI.showTab !== 'function') return;
 
-    var originalIndex = {};
-    practiceOriginalOrder.forEach(function (card, index) {
-      originalIndex[card.getAttribute('data-practice-key')] = index;
+    var savedScores = scores || [];
+    var next = [];
+    data.quiz.questions.forEach(function (question, index) {
+      if (typeof savedScores[index] === 'number' && savedScores[index] < 2) next.push(question.card);
     });
 
-    var sorted = practiceOriginalOrder.slice().sort(function (a, b) {
-      var aKey = a.getAttribute('data-practice-key');
-      var bKey = b.getAttribute('data-practice-key');
-      var difference = (scoreByCard[aKey] || 0) - (scoreByCard[bKey] || 0);
-      return difference || (originalIndex[aKey] - originalIndex[bKey]);
+    next.reverse().forEach(function (key) {
+      root.WCIRF_UI.showTab(key, true);
     });
+  }
 
-    sorted.forEach(function (card) {
-      card.open = false;
-      practiceList.appendChild(card);
-    });
-
-    var count = Math.max(0, Math.min(Number(openCount) || 1, sorted.length));
-    sorted.slice(0, count).forEach(function (card) {
-      card.open = true;
-    });
-
-    var priorityKeys = Array.isArray(priorities) ? priorities : [];
-    sorted.forEach(function (card) {
-      var body = card.querySelector('.practice-card-body');
-      var start = body ? body.querySelector('.practice-start') : null;
-      if (!body || !start) return;
-
-      var variants = Array.prototype.slice.call(body.querySelectorAll('[data-variant]'));
-      variants.forEach(function (variant) { variant.classList.remove('is-priority'); });
-
-      var selected = [];
-      priorityKeys.forEach(function (key) {
-        var match = variants.find(function (variant) {
-          return variant.getAttribute('data-variant') === key;
-        });
-        if (match && selected.indexOf(match) === -1) selected.push(match);
-      });
-
-      if (!selected.length) return;
-
-      var others = variants.filter(function (variant) {
-        return selected.indexOf(variant) === -1;
-      });
-      var marker = document.createComment('');
-      body.insertBefore(marker, start.nextSibling);
-      selected.concat(others).forEach(function (variant) {
-        body.insertBefore(variant, marker);
-      });
-      body.removeChild(marker);
-      selected.forEach(function (variant) {
-        variant.classList.add('is-priority');
-      });
-    });
-
-    if (openHard) {
-      var hard = document.getElementById('when-college-gets-hard');
-      if (hard) {
-        hard.open = true;
-        hard.setAttribute('data-auto-opened', 'true');
-      }
-    }
+  function adviceHtml(data, titles) {
+    if (!titles || !titles.length || !data.quiz.panels) return '';
+    return titles.map(function (title) {
+      var panel = data.quiz.panels[title];
+      if (!panel) return '';
+      var body = (panel.body || []).map(function (line) {
+        return '<p>' + escapeHtml(String(line).replace(/^-\s*/, '')) + '</p>';
+      }).join('');
+      return '<div class="result-advice"><h4>' + escapeHtml(panel.title || title) + '</h4>' + body + '</div>';
+    }).join('');
   }
 
   function Quiz(app, data) {
@@ -271,7 +222,9 @@
         id: question.id,
         card: question.card,
         text: question.text,
-        options: shuffle(question.options)
+        options: shuffle(question.options).map(function (option) {
+          return { text: option.text, score: typeof option.points === 'number' ? option.points : option.score };
+        })
       };
     });
     this.answers = [];
@@ -417,12 +370,11 @@
         var index = Number(box.value);
         self.optionalSelections.push(index);
         var option = optional.options[index];
+        if (option.advice && self.optionalPriorities.indexOf(option.advice) === -1) {
+          self.optionalPriorities.push(option.advice);
+        }
         (option.priorities || []).forEach(function (priority) {
-          if (priority === 'hard') {
-            self.openHard = true;
-          } else if (self.optionalPriorities.indexOf(priority) === -1) {
-            self.optionalPriorities.push(priority);
-          }
+          if (self.optionalPriorities.indexOf(priority) === -1) self.optionalPriorities.push(priority);
         });
       });
       self.showResult();
@@ -439,35 +391,49 @@
     if (!scored.complete || !scored.result) return;
 
     var result = scored.result;
-    var action = result.action.replace(/^This semester\.\s*/, '');
     this.phase = 'results';
-    writeStored('wcirf_in_college_result_v1', JSON.stringify({ result: result.key, values: scored.values }));
+    writeStored('wcirf_in_college_result_v1', JSON.stringify({ result: result.key, values: scored.values, scores: scored.scores }));
 
-    var copyText = result.heading + '\n\nQuestions worth asking yourself:\n' + result.questions.map(function (question) {
+    var copyText = result.heading + '\n\nQuestions worth asking yourself:\n' + result.ask.map(function (question) {
       return '- ' + question;
     }).join('\n');
 
+    var readNote = root.WCIRF_UI && root.WCIRF_UI.readingNote ? root.WCIRF_UI.readingNote() : '';
+
     this.app.innerHTML =
-      '<div class="in-college-result">' +
-      '<p class="quiz-step">Your result</p>' +
+      '<div class="result-card in-college-result">' +
+      '<p class="result-kicker">Your result</p>' +
       '<h3 class="result-profile" tabindex="-1">' + escapeHtml(result.heading) + '</h3>' +
       '<p class="result-description">' + escapeHtml(result.lead) + '</p>' +
-      '<h4>Questions worth asking yourself</h4>' +
-      '<ul class="quiz-list">' + result.questions.map(function (question) {
+      (result.finding && result.finding.length ? '<h4>What graduates told us</h4>' + result.finding.map(function (text) {
+        return '<p>' + escapeHtml(text) + '</p>';
+      }).join('') : '') +
+      (result.numbers && result.numbers.length ? '<details class="pullout"><summary>The numbers</summary><div class="pullout-body">' + result.numbers.map(function (text) {
+        return '<p>' + escapeHtml(text) + '</p>';
+      }).join('') + '</div></details>' : '') +
+      '<h4>Questions to ask</h4>' +
+      '<ul class="quiz-list">' + result.ask.map(function (question) {
         return '<li>' + escapeHtml(question) + '</li>';
       }).join('') + '</ul>' +
-      '<div class="result-try"><p><strong>This semester.</strong> ' + escapeHtml(action) + '</p></div>' +
+      (result.find && result.find.length ? '<h4>Find out on your own</h4><ul class="quiz-list">' + result.find.map(function (text) {
+        return '<li>' + escapeHtml(text) + '</li>';
+      }).join('') + '</ul>' : '') +
+      (result.try ? '<div class="result-try"><p><strong>Try this one thing:</strong> ' + escapeHtml(result.try) + '</p></div>' : '') +
+      (result.next ? '<p class="result-next"><strong>Your next step:</strong> ' + escapeHtml(result.next) + '</p>' : '') +
+      (result.support && result.support.length ? '<details class="pullout"><summary>Other research agrees</summary><div class="pullout-body">' + result.support.map(function (text) {
+        return '<p>' + escapeHtml(text) + '</p>';
+      }).join('') + '</div></details>' : '') +
+      adviceHtml(this.data, this.optionalPriorities) +
+      readNote +
       HONESTY +
       '<div class="result-copy-source" hidden>' + escapeHtml(copyText) + '</div>' +
       '<div class="result-tools">' +
+      '<a class="btn btn-primary" href="#moves">See the recommendations</a>' +
       '<button class="btn btn-outline" type="button" data-result-copy>Copy my questions</button>' +
       '<button class="btn btn-outline" type="button" data-result-email>Email this to me</button>' +
       '<button class="btn btn-outline" type="button" data-result-share data-result-share-key="wcirf_in_college_result_v1">Share my result</button>' +
+      '<button class="quiz-retake-link" type="button" data-check-retake>Retake the quiz</button>' +
       '<span class="result-tool-status" role="status" aria-live="polite"></span>' +
-      '</div>' +
-      '<div class="quiz-actions">' +
-      '<button class="btn btn-outline" type="button" data-check-retake>Retake the check</button>' +
-      '<a class="btn btn-primary" href="#practices">See the five cards</a>' +
       '</div>' +
       '</div>';
 
@@ -478,6 +444,20 @@
     });
 
     applyPracticeState(scored.scores, this.optionalPriorities, this.openHard, result.openCards);
+
+    var sidebar = document.querySelector('[data-sidebar-result]');
+    if (sidebar) {
+      sidebar.innerHTML = '<h3>Your result</h3><p><a href="#quiz">' + escapeHtml(result.heading) + '</a></p>';
+    }
+
+    /* 8 to 10 points: the page opens at "Already doing all five?" */
+    if (typeof result.min === 'number' && result.min >= 8) {
+      var allFive = document.querySelector('[data-all-five]');
+      var moves = document.getElementById('moves');
+      if (allFive && moves && allFive.parentNode === moves.parentNode) {
+        moves.parentNode.insertBefore(allFive, moves);
+      }
+    }
 
     var heading = this.app.querySelector('.result-profile');
     if (heading) {

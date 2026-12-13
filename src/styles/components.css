@@ -1216,3 +1216,79 @@ html:not(.js) .tabpanel[hidden] {
 .audience-top.policymakers-hero + .audience-quiz-section .quiz-intro p {
   margin-bottom: 0;
 }
+
+/* Long reading pages: the labelled contents column the kit asks for. */
+.contents {
+  max-width: 34rem;
+  margin: 0 0 var(--s-8);
+  padding: var(--s-4) var(--s-5);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--gold);
+}
+
+.contents-label {
+  margin: 0 0 var(--s-2);
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.contents ol {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.contents li {
+  margin: 0.2rem 0;
+}
+
+.contents a {
+  text-decoration: none;
+}
+
+.contents a:hover,
+.contents a:focus-visible {
+  text-decoration: underline;
+}
+
+/* The research page's bar figure, built from the page file's own numbers. */
+.research-chart {
+  margin: var(--s-6) 0;
+  padding: var(--s-5);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.research-chart figcaption {
+  margin-bottom: var(--s-4);
+  font-weight: 600;
+  color: var(--navy);
+}
+
+.research-bar {
+  position: relative;
+  margin: 0.35rem 0;
+  padding: 0.45rem 0.6rem;
+  background: var(--surface-alt);
+  overflow: hidden;
+}
+
+.research-bar-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: rgba(212, 175, 55, 0.35);
+}
+
+.research-bar-text {
+  position: relative;
+  font-size: 0.95rem;
+}
+
+.research-chart-source {
+  margin-top: var(--s-3);
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}

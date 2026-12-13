@@ -410,6 +410,25 @@
     if (group && tabSelectors.has(group)) tabSelectors.get(group)(0, false);
   };
 
+  /* Cite the book: copy the citation paragraph above the button. */
+  document.querySelectorAll('[data-copy-citation]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      var section = button.closest('section') || document;
+      var source = section.querySelector('#cite-the-book p') || button.closest('p').previousElementSibling;
+      var status = button.parentNode.querySelector('.result-tool-status');
+      var citation = source ? source.textContent.replace(/\s+/g, ' ').trim() : '';
+      var done = function (ok) {
+        if (status) status.textContent = ok ? 'Citation copied.' : 'Copy this citation: ' + citation;
+      };
+      if (!citation) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(citation).then(function () { done(true); }).catch(function () { done(false); });
+      } else {
+        done(false);
+      }
+    });
+  });
+
   /* The chart's numbers as a table, opened from the "Show as a table" link. */
   document.querySelectorAll('[data-chart-table]').forEach(function (link) {
     var table = document.getElementById('chart-table');

@@ -111,7 +111,7 @@ console.log('ok  In College: ' + collegePaths + ' answer paths and no-default');
   ['Parents', data.parents.quiz.results, ['heading', 'lead', 'finding', 'ask', 'try']],
   ['In College', data.inCollege.quiz.results, ['heading', 'lead', 'ask', 'try']],
   ['Faculty', data.faculty.quiz.results, ['heading', 'lead', 'finding', 'ask', 'try']],
-  ['College Leaders', data.leaders.quiz.results, ['heading', 'lead', 'research', 'questions', 'action']],
+  ['College Leaders', data.leaders.quiz.results, ['heading', 'lead', 'finding', 'ask', 'try']],
   ['Policymakers', data.policymakers.quiz.results, ['heading', 'lead', 'research', 'questions', 'action']]
 ].forEach(function (entry) {
   const label = entry[0];

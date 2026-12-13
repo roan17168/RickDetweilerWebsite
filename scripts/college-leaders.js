@@ -123,37 +123,65 @@
     }).join('') + '</ul>';
   }
 
-  function resultHtml(results) {
+  function paras(items) {
+    return (items || []).map(function (text) { return '<p>' + escapeHtml(text) + '</p>'; }).join('');
+  }
+
+  function adviceHtml(data, titles) {
+    if (!titles || !titles.length || !data.quiz.panels) return '';
+    return titles.map(function (title) {
+      var panel = data.quiz.panels[title];
+      if (!panel) return '';
+      var body = Array.isArray(panel.body) ? panel.body : [panel.body];
+      return '<div class="result-advice"><h4>' + escapeHtml(panel.title || title) + '</h4>' +
+        body.map(function (line) {
+          return '<p>' + escapeHtml(String(line).replace(/^-\s*/, '')) + '</p>';
+        }).join('') + '</div>';
+    }).join('');
+  }
+
+  function resultHtml(results, data, contexts) {
     var copyText = results.map(function (result) {
-      return result.heading + '\n\nEssential questions:\n' + result.questions.map(function (question) {
+      return result.heading + '\n\nAsk these out loud:\n' + (result.ask || []).map(function (question) {
         return '- ' + question;
       }).join('\n');
     }).join('\n\n');
-    var html = '<div class="leaders-results">';
-    html += '<p class="quiz-step">Your result</p>';
+    var readNote = window.WCIRF_UI && window.WCIRF_UI.readingNote ? window.WCIRF_UI.readingNote() : '';
+    var html = '<div class="leaders-results result-card">';
+    html += '<p class="result-kicker">Your result</p>';
     if (results.length > 1) {
-      html += '<p class="leaders-tie-note">Two priorities are tied, so both results are shown.</p>';
+      html += '<p class="result-tie-note">Two priorities tie, so both results are shown. The tie-breaker points to ' +
+        escapeHtml(results.map(function (item) { return item.heading; }).join(' and ')) + '.</p>';
     }
     results.forEach(function (result, index) {
       html += '<div class="leaders-result">';
       html += '<h3 class="result-profile"' + (index === 0 ? ' tabindex="-1"' : '') + '>' + escapeHtml(result.heading) + '</h3>';
       html += '<p class="result-description">' + escapeHtml(result.lead) + '</p>';
-      html += '<p class="result-research"><strong>What the research says to you.</strong> ' + escapeHtml(result.research) + '</p>';
-      html += '<h4>Essential questions</h4>' + list(result.questions);
-      html += '<div class="result-try"><strong>This year.</strong><p>' + escapeHtml(result.action) + '</p></div>';
+      if (result.finding && result.finding.length) {
+        html += '<h4>What the research found</h4>' + paras(result.finding);
+      }
+      if (result.numbers && result.numbers.length) {
+        html += '<details class="pullout"><summary>The numbers</summary><div class="pullout-body">' + paras(result.numbers) + '</div></details>';
+      }
+      html += '<h4>Ask these out loud</h4>' + list(result.ask);
+      if (result.find && result.find.length) html += '<h4>Check it without asking anyone</h4>' + list(result.find);
+      if (result.try) html += '<div class="result-try"><p><strong>This year:</strong> ' + escapeHtml(result.try) + '</p></div>';
+      if (result.support && result.support.length) {
+        html += '<details class="pullout"><summary>Other research agrees</summary><div class="pullout-body">' + paras(result.support) + '</div></details>';
+      }
       html += '</div>';
     });
+    html += adviceHtml(data, contexts);
+    html += readNote;
     html += HONESTY;
     html += '<div class="result-copy-source" hidden>' + escapeHtml(copyText) + '</div>';
     html += '<div class="result-tools">' +
+      '<a class="btn btn-primary" href="#recommendations">See the recommendations</a>' +
       '<button class="btn btn-outline" type="button" data-result-copy>Copy my questions</button>' +
       '<button class="btn btn-outline" type="button" data-result-email>Email this to me</button>' +
       '<button class="btn btn-outline" type="button" data-result-share data-result-share-key="wcirf_leaders_result_v1">Share my result</button>' +
+      '<button class="quiz-retake-link" type="button" data-leaders-retake>Retake the quiz</button>' +
       '<span class="result-tool-status" role="status" aria-live="polite"></span>' +
-      '</div>';
-    html += '<div class="quiz-actions">' +
-      '<button class="btn btn-outline" type="button" data-leaders-retake>Take the check again</button>' +
-      '<a class="btn btn-primary" href="#institutional-checklist">Go to the checklist</a>' +
       '</div></div>';
     return html;
   }
@@ -167,11 +195,20 @@
   }
 
   Quiz.prototype.start = function () {
+    this.optionalSelections = [];
+    this.contexts = [];
+    this.pendingScored = null;
     this.questions = this.data.quiz.questions.map(function (question) {
       return {
         id: question.id,
         text: question.text,
-        options: shuffle(question.options)
+        options: shuffle(question.options).map(function (option) {
+          var value = option.value;
+          if (value === undefined) {
+            value = typeof option.outcome === 'string' ? option.outcome.toLowerCase() : option.points;
+          }
+          return { text: option.text, outcome: option.outcome, points: option.points, value: value };
+        })
       };
     });
     this.answers = [];
@@ -262,17 +299,135 @@
         });
         var scored = scoreQuiz(values, self.data);
         if (!scored.complete) return;
-        self.showResults(scored);
+        self.pendingScored = scored;
+        if (self.data.quiz.optional) self.renderOptional();
+        else self.showResults(scored);
       }
     });
 
     if (shouldFocus !== false) this.focusQuestion(true);
   };
 
+  Quiz.prototype.renderOptional = function () {
+    var self = this;
+    var optional = this.data.quiz.optional;
+    var choices = optional.options.map(function (option, index) {
+      return '<label class="quiz-choice quiz-choice-check">' +
+        '<input type="checkbox" name="leaders-optional" value="' + index + '"' + (self.optionalSelections.indexOf(index) !== -1 ? ' checked' : '') + '>' +
+        '<span>' + escapeHtml(option.text) + '</span>' +
+        '</label>';
+    }).join('');
+
+    this.phase = 'optional';
+    this.app.innerHTML =
+      '<div class="quiz-step">One optional question</div>' +
+      '<progress class="quiz-progress" value="' + this.questions.length + '" max="' + (this.questions.length + 1) + '" aria-label="Quiz progress">Optional</progress>' +
+      '<h3 class="quiz-question" tabindex="-1">' + escapeHtml(optional.text) + '</h3>' +
+      '<p class="quiz-instruction">Pick the answer that is true for you, even if it is not the one you think you should pick.</p>' +
+      '<form class="quiz-form">' +
+      '<fieldset><legend class="visually-hidden">' + escapeHtml(optional.text) + '</legend>' +
+      '<div class="quiz-choice-list">' + choices + '</div>' +
+      '</fieldset>' +
+      '<div class="quiz-nav">' +
+      '<button class="btn btn-outline" type="button" data-leaders-back>Back</button>' +
+      '<button class="btn btn-primary" type="submit">See my result</button>' +
+      '</div></form>';
+
+    var boxes = this.app.querySelectorAll('input[name="leaders-optional"]');
+    Array.prototype.forEach.call(boxes, function (box) {
+      box.addEventListener('change', function () {
+        self.optionalSelections = [];
+        Array.prototype.forEach.call(boxes, function (other) {
+          if (other.checked) self.optionalSelections.push(Number(other.value));
+        });
+      });
+    });
+
+    this.app.querySelector('[data-leaders-back]').addEventListener('click', function () {
+      self.index = self.questions.length - 1;
+      self.renderQuestion();
+    });
+
+    this.app.querySelector('form').addEventListener('submit', function (event) {
+      event.preventDefault();
+      self.contexts = self.optionalSelections.map(function (index) {
+        var option = optional.options[index];
+        return option ? option.advice : '';
+      }).filter(Boolean);
+      self.finish();
+    });
+
+    this.focusQuestion(true);
+  };
+
+  Quiz.prototype.finish = function (tieResult) {
+    var scored = this.pendingScored;
+    if (!scored) return;
+    if (tieResult) {
+      this.showResults({ results: [tieResult] });
+      return;
+    }
+    if (scored.results.length > 1 && this.data.quiz.tieBreaker) {
+      this.renderTieBreaker();
+      return;
+    }
+    this.showResults(scored);
+  };
+
+  Quiz.prototype.renderTieBreaker = function () {
+    var self = this;
+    var tie = this.data.quiz.tieBreaker;
+    var choices = tie.options.map(function (option, index) {
+      return '<label class="quiz-choice">' +
+        '<input type="radio" name="leaders-tie" value="' + index + '">' +
+        '<span>' + escapeHtml(option.text) + '</span>' +
+        '</label>';
+    }).join('');
+
+    this.phase = 'tie';
+    this.app.innerHTML =
+      '<div class="quiz-step">One tie-breaker</div>' +
+      '<h3 class="quiz-question" tabindex="-1">' + escapeHtml(tie.text) + '</h3>' +
+      '<p class="quiz-instruction">Pick the answer that is true for you, even if it is not the one you think you should pick.</p>' +
+      '<form class="quiz-form">' +
+      '<fieldset><legend class="visually-hidden">' + escapeHtml(tie.text) + '</legend>' +
+      '<div class="quiz-choice-list">' + choices + '</div>' +
+      '</fieldset>' +
+      '<div class="quiz-nav"><span></span>' +
+      '<button class="btn btn-primary" type="submit" disabled>See my result</button>' +
+      '</div></form>';
+
+    var submit = this.app.querySelector('button[type="submit"]');
+    Array.prototype.forEach.call(this.app.querySelectorAll('input[name="leaders-tie"]'), function (radio) {
+      radio.addEventListener('change', function () { submit.disabled = false; });
+    });
+
+    this.app.querySelector('form').addEventListener('submit', function (event) {
+      event.preventDefault();
+      var checked = self.app.querySelector('input[name="leaders-tie"]:checked');
+      if (!checked) return;
+      var outcome = tie.options[Number(checked.value)].outcome;
+      var picked = self.pendingScored.results.filter(function (item) {
+        return item.heading.toLowerCase().indexOf(String(outcome).toLowerCase()) !== -1;
+      })[0];
+      if (picked) self.showResults({ results: [picked] });
+      else self.showResults(self.pendingScored);
+    });
+
+    this.focusQuestion(true);
+  };
+
   Quiz.prototype.showResults = function (scored) {
     var self = this;
     persistResults(scored.results);
-    this.app.innerHTML = resultHtml(scored.results);
+    this.app.innerHTML = resultHtml(scored.results, this.data, this.contexts);
+
+    var card = document.querySelector('[data-sidebar-result]');
+    if (card) {
+      card.innerHTML = '<h3>Your result</h3>' +
+        '<p class="sidebar-result-name">' + escapeHtml(scored.results.map(function (item) { return item.heading; }).join(' / ')) + '</p>' +
+        '<p><a href="#quiz">See your result</a> &middot; <a href="#recommendations">Recommendations</a></p>';
+    }
 
     this.app.querySelector('[data-leaders-retake]').addEventListener('click', function () {
       self.start();

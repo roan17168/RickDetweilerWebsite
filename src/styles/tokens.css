@@ -1,20 +1,25 @@
 :root {
   /* Colour */
-  --navy: #1b365d;
-  --navy-700: #24476f;
-  --navy-soft: #2c3e50;
+  --navy: #14294a;
+  --navy-700: #1c365c;
+  --navy-deep: #0e1f3a;
+  --navy-soft: #263c5c;
   --navy-light: #3a536b;
-  --gold: #d4af37;
+  --gold: #c8a13a;
+  --gold-bright: #e7cc7b;
   --gold-dark: #866a14;
-  --gold-pale: #faf5e4;
+  --gold-pale: #f8f1dd;
   --parchment: #fbfaf7;
+  --paper: #fbfaf7;
   --surface: #ffffff;
-  --surface-alt: #f4f6f9;
-  --ink: #1f2d3d;
-  --muted: #55677a;
+  --surface-alt: #f4f1e9;
+  --ink: #1e2b3c;
+  --muted: #55657a;
   --faint: #6b7c8f;
-  --border: #d8dee6;
-  --border-strong: #8d9aab;
+  --border: #e3ded2;
+  --border-strong: #c0b6a1;
+  --ink-inverse: #f4f7fb;
+  --muted-inverse: #bac7d9;
   --danger: #b42318;
 
   /* Type scale, Revision 7. Seven steps, 1.2 on a phone and 1.25 on a

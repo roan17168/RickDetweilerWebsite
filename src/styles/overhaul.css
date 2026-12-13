@@ -1,17 +1,41 @@
-/* Revision 7 design overhaul — migration layer.
+/* Revision 7 design overhaul — "the evidence edition".
 
-   The site is styled by three generations of stylesheets (pages.css,
-   visual.css, refine.css) that each override the last with hard-coded values.
-   This file is loaded last on purpose: it re-establishes the design system from
-   tokens over the top of those layers, so the overhaul can be reviewed as one
-   change. Workstreams then absorb these rules into components.css and the
-   per-page files and finally delete this file (see DESIGN_OVERHAUL.md,
-   workstream J).
+   Loaded last, on purpose. Three earlier generations of stylesheets
+   (pages.css, visual.css, refine.css) each override the previous one with
+   hard-coded values. This sheet re-establishes one design system from tokens
+   over the top of all of them, so the redesign reads as a single change:
 
-   Rules here are deliberately narrow: type, measure, edges, elevation, rhythm
-   and density. Nothing here moves a page's layout, hides content or touches
-   markup, so the layout and text checks stay meaningful.
+     ink navy chrome   — masthead, chapter-opener bands, footer
+     warm white paper  — every reading surface
+     gold              — the only accent, used as a signal
+
+   Nothing here moves a page's structure or hides content, so the text and
+   layout checks stay meaningful. Print rules at the end keep the tools
+   printable. Workstream J folds these rules into the owning stylesheets.
 */
+
+:root {
+  --paper: #fbfaf7;
+  --parchment: #fbfaf7;
+  --surface-alt: #f4f1e9;
+  --ink: #1e2b3c;
+  --muted: #55657a;
+  --navy: #14294a;
+  --navy-deep: #0e1f3a;
+  --gold: #c8a13a;
+  --gold-bright: #e7cc7b;
+  --gold-text: #7c6316;
+  --gold-pale: #f8f1dd;
+  --border: #e3ded2;
+  --border-strong: #c0b6a1;
+  --ink-inverse: #f4f7fb;
+  --muted-inverse: #bac7d9;
+  --band-radius: 0px;
+
+  /* One soft lift, used on cards and the quiz shell. */
+  --lift-1: 0 1px 2px rgba(20, 41, 74, 0.05), 0 12px 28px -18px rgba(20, 41, 74, 0.32);
+  --lift-2: 0 2px 6px rgba(20, 41, 74, 0.06), 0 28px 60px -30px rgba(20, 41, 74, 0.45);
+}
 
 /* ---------------------------------------------------------------- typography */
 
@@ -19,6 +43,7 @@ body {
   font-size: var(--text-base);
   line-height: 1.65;
   color: var(--ink);
+  background: var(--paper);
 }
 
 h1,
@@ -31,13 +56,13 @@ h4 {
 h1 {
   font-size: var(--text-2xl);
   line-height: 1.08;
-  letter-spacing: -0.022em;
+  letter-spacing: -0.024em;
 }
 
 h2 {
   font-size: var(--text-xl);
   line-height: 1.14;
-  letter-spacing: -0.016em;
+  letter-spacing: -0.018em;
 }
 
 h3 {
@@ -50,10 +75,10 @@ h4 {
   line-height: 1.35;
 }
 
-/* The home hero is the one place allowed the largest step. */
 .home-hero h1 {
-  font-size: var(--text-3xl);
-  line-height: 1.04;
+  font-size: clamp(2.7rem, 5.2vw, 4.6rem);
+  line-height: 0.98;
+  letter-spacing: -0.03em;
 }
 
 .lede,
@@ -63,13 +88,64 @@ h4 {
   line-height: 1.55;
 }
 
+/* Eyebrows: a gold dash then small caps. The dash is drawn once, here, so
+   every label on every page starts the same way. */
 .section-label,
 .card-label,
 .contents-label,
 .chart-legend,
 .chart-caption {
   font-size: var(--text-xs);
-  letter-spacing: 0.08em;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--gold-text);
+}
+
+.section-label::before {
+  content: "";
+  display: inline-block;
+  width: 1.6rem;
+  height: 2px;
+  margin-right: 0.6rem;
+  vertical-align: 0.22em;
+  background: var(--gold);
+}
+
+/* Three legacy layers set these labels at 0.72-0.78rem in page scopes. They
+   are the smallest text on the site, so they hold the caption step. */
+.section-label {
+  font-size: var(--text-xs) !important;
+}
+
+.display-label,
+.figure-label,
+.hero-figures .figure-label {
+  font-size: 0.8125rem !important;
+  letter-spacing: 0.09em;
+}
+
+.audience-card .btn,
+.audience-card .btn-small,
+.sidebar-card .btn,
+.sidebar-card .btn-small {
+  font-size: var(--text-sm) !important;
+}
+
+.quiz-step,
+.scorecard-tabs button,
+.scorecard-college-label,
+.scorecard-rating,
+.scorecard-where-inline,
+.scorecard-strong-count {
+  font-size: var(--text-xs) !important;
+}
+
+.scorecard-table select,
+.scorecard-table option,
+.scorecard-table button,
+.scorecard-rating button {
+  font-size: var(--text-sm) !important;
 }
 
 /* Nothing a reader has to read sits below the small step. */
@@ -84,59 +160,11 @@ h4 {
 figcaption,
 caption {
   font-size: var(--text-xs);
-  line-height: 1.5;
+  line-height: 1.55;
 }
 
-/* Chrome text: navigation, the brand tag, figure labels and the small call to
-   action inside a card were all 10-13px. They are interface text and belong at
-   the small step, not in the fine print. */
 .primary-nav a {
   font-size: var(--text-sm);
-}
-
-.brand-tag,
-.figure-label,
-.home-hero-copy .section-label,
-.section-label,
-.sidebar-card .section-label {
-  font-size: var(--text-xs);
-}
-
-.audience-card .btn,
-.audience-card .btn-small,
-.sidebar-card .btn,
-.sidebar-card .btn-small {
-  font-size: var(--text-sm);
-}
-
-/* These five floors must beat three legacy layers that set the same element in
-   a page scope at a smaller size. Workstream J folds them into the owning
-   stylesheet and removes the !important with this file. */
-.section-label {
-  font-size: var(--text-xs) !important;
-}
-
-.hero-figures .figure-label,
-.figure-label {
-  font-size: var(--text-xs) !important;
-}
-
-.quiz-step,
-.scorecard-tabs button,
-.scorecard-college-label,
-.scorecard-rating,
-.scorecard-rating button,
-.scorecard-where-inline,
-.scorecard-strong-count {
-  font-size: var(--text-xs) !important;
-}
-
-/* Rating buttons and select options are interactive, so they get the small
-   step rather than the caption step. */
-.scorecard-table select,
-.scorecard-table option,
-.scorecard-rating button {
-  font-size: var(--text-sm) !important;
 }
 
 sup {
@@ -149,8 +177,6 @@ sup {
 
 /* --------------------------------------------------------------- readability */
 
-/* 45-90 characters per line, with long text landing near 66. The container
-   stays as wide as the grid needs; the running text does not. */
 .choosing-section > p,
 .choosing-section > ul > li,
 .choosing-section > ol > li,
@@ -167,7 +193,7 @@ sup {
 .privacy-section > p,
 .term + p,
 .tool-intro > p {
-  max-width: 66ch;
+  max-width: 68ch;
 }
 
 .choosing-section > p,
@@ -178,7 +204,6 @@ sup {
   margin-bottom: 1.1em;
 }
 
-/* Wide containers that hold one running paragraph rather than a grid. */
 .choosing-hero-copy.audience-top-copy > p,
 .audience-top-copy > p,
 .container > p,
@@ -194,10 +219,441 @@ sup {
 .faculty-section > p,
 .policymakers-section > p,
 .leaders-section > p {
-  max-width: 66ch;
+  max-width: 68ch;
 }
 
-/* --------------------------------------------------------------- edges, cards */
+/* ================================================================ 1. CHROME */
+
+.site-header {
+  background: var(--navy-deep);
+  border-bottom: 1px solid rgba(231, 204, 123, 0.28);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.site-header::after {
+  display: none;
+}
+
+.site-header.is-stuck {
+  background: var(--navy-deep);
+  box-shadow: 0 10px 30px -18px rgba(4, 12, 24, 0.85);
+}
+
+.site-header .nav-shell {
+  min-height: var(--header-h);
+  align-items: center;
+}
+
+.brand {
+  color: #fff;
+}
+
+.brand::before {
+  background: var(--gold);
+  border-radius: 1px;
+}
+
+.brand-name {
+  color: #fff;
+  font-family: var(--font-serif);
+  font-size: 1.08rem;
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+}
+
+.brand-tag {
+  color: var(--gold-bright);
+  font-size: 0.63rem;
+  letter-spacing: 0.16em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.primary-nav > a,
+.nav-dropdown-toggle {
+  color: rgba(244, 247, 251, 0.78);
+  letter-spacing: 0.02em;
+}
+
+.primary-nav > a:hover,
+.primary-nav > a:focus-visible,
+.nav-dropdown-toggle:hover,
+.nav-dropdown-toggle:focus-visible {
+  color: #fff;
+}
+
+.primary-nav > a[aria-current="page"],
+.nav-dropdown-toggle[aria-expanded="true"] {
+  color: #fff;
+}
+
+/* The current tab is marked by a gold bar under it. */
+.primary-nav > a[aria-current="page"]::after {
+  content: "";
+  display: block;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.55rem;
+  height: 2px;
+  background: var(--gold);
+  border-radius: 2px;
+}
+
+.nav-dropdown-toggle {
+  border: 1px solid rgba(244, 247, 251, 0.28);
+  border-radius: 999px;
+  padding: 0.34rem 0.75rem;
+  background: transparent;
+}
+
+.nav-dropdown-menu {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--lift-2);
+}
+
+.nav-toggle {
+  background: transparent;
+  color: #fff;
+  border: 1px solid rgba(244, 247, 251, 0.32);
+  border-radius: var(--radius-sm);
+}
+
+.nav-toggle:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--gold-bright);
+}
+
+/* ------------------------------------------------------------ 2. DARK BANDS */
+
+/* Home, chapters and the standalone pages all open on the same ink band, so
+   moving between tabs feels like moving through one publication. */
+.home-hero,
+.choosing-hero,
+.what-matters-hero,
+.page-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-color: var(--navy-deep);
+  background-image:
+    radial-gradient(52rem 30rem at 82% -10%, rgba(200, 161, 58, 0.20), transparent 62%),
+    radial-gradient(40rem 30rem at -10% 120%, rgba(63, 105, 160, 0.32), transparent 60%),
+    linear-gradient(160deg, #14294a 0%, #0e1f3a 72%);
+  color: var(--ink-inverse);
+  border-bottom: 0;
+}
+
+.home-hero::before,
+.choosing-hero::before,
+.what-matters-hero::before,
+.page-hero::before {
+  background: repeating-radial-gradient(
+    circle at 50% 50%,
+    rgba(231, 204, 123, 0.09) 0 1px,
+    transparent 1px 34px
+  );
+}
+
+.home-hero::after,
+.choosing-hero::after,
+.what-matters-hero::after,
+.page-hero::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: -12vw;
+  bottom: -24vw;
+  width: 46vw;
+  min-width: 320px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, rgba(200, 161, 58, 0.16), transparent 62%);
+  pointer-events: none;
+}
+
+.home-hero h1,
+.choosing-hero h1,
+.what-matters-hero h1,
+.page-hero h1 {
+  color: #fff;
+}
+
+.home-hero .lede,
+.choosing-hero .lede,
+.home-hero .home-hero-standfirst,
+.what-matters-hero p,
+.page-hero p {
+  color: var(--muted-inverse);
+}
+
+.home-hero .section-label,
+.choosing-hero .section-label,
+.what-matters-hero .section-label,
+.page-hero .section-label,
+.home-hero .hero-figures .figure-label {
+  color: var(--gold-bright);
+}
+
+.home-hero .section-label::before,
+.choosing-hero .section-label::before,
+.what-matters-hero .section-label::before,
+.page-hero .section-label::before {
+  background: var(--gold-bright);
+}
+
+.home-hero .home-hero-standfirst {
+  font-family: var(--font-serif);
+  font-size: clamp(1.3rem, 2vw, 1.7rem);
+  line-height: 1.32;
+  color: #eef2f8;
+}
+
+.home-hero .home-hero-standfirst::after {
+  background: rgba(231, 204, 123, 0.55);
+}
+
+.home-hero .hero-rule,
+.choosing-hero .hero-rule,
+.what-matters-hero .hero-rule,
+.page-hero .hero-rule {
+  background: linear-gradient(90deg, var(--gold-bright), rgba(231, 204, 123, 0.15));
+}
+
+/* Home: the "start at the end" card becomes a glass panel on the ink. */
+.home-hero-panel {
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(255, 255, 255, 0.19);
+  border-top: 0;
+  border-radius: var(--radius);
+  box-shadow: 0 30px 60px -34px rgba(0, 0, 0, 0.7);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.home-hero-panel::before {
+  background: linear-gradient(90deg, var(--gold-bright), rgba(231, 204, 123, 0.35));
+}
+
+.home-hero-panel h2 {
+  color: #fff;
+}
+
+.home-hero-panel p {
+  color: var(--muted-inverse);
+}
+
+.home-hero-panel strong {
+  color: var(--gold-bright);
+}
+
+.home-hero .hero-figures {
+  border-top-color: rgba(255, 255, 255, 0.18);
+}
+
+.home-hero .hero-figures li + li::before {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.home-hero .hero-figures .figure {
+  color: #fff;
+}
+
+.home-hero .hero-figures .figure-label {
+  color: var(--gold-bright);
+}
+
+/* Home hero rhythm: room to breathe, no fold constraint on this page. */
+.home-hero {
+  padding-top: clamp(3rem, 6vw, 5.25rem);
+  padding-bottom: clamp(2.75rem, 5vw, 4rem);
+}
+
+/* Chapter openers stay compact: the quiz's first answer must stay above the
+   fold on a 900px laptop (check-layout.js measures it). */
+main :is(.audience-top, .choosing-hero.audience-top) {
+  padding-top: clamp(1.1rem, 1.9vw, 1.4rem);
+  padding-bottom: clamp(1rem, 1.7vw, 1.2rem);
+}
+
+main :is(.choosing-hero, .what-matters-hero, .page-hero):not(.audience-top) {
+  padding-top: clamp(2.75rem, 5vw, 4.25rem);
+  padding-bottom: clamp(2.5rem, 4.5vw, 3.75rem);
+}
+
+/* Interior headlines were set at display size; at a half-page column that
+   wrapped a five-word title onto five lines. A chapter scale still reads
+   larger than every heading below it. */
+main :is(.choosing-hero, .what-matters-hero, .page-hero) h1 {
+  font-size: clamp(2.1rem, 3.6vw, 3.1rem);
+  line-height: 1.04;
+  letter-spacing: -0.026em;
+}
+
+main :is(.choosing-hero.audience-top) h1 {
+  font-size: clamp(1.75rem, 3.1vw, 2.5rem);
+  line-height: 1.08;
+}
+
+.choosing-hero .lede,
+.choosing-hero > .container > p,
+.page-hero > .container > p {
+  color: var(--muted-inverse);
+}
+
+/* An obscure line above the headline on Understanding College. */
+.under-headline {
+  color: var(--muted-inverse);
+  font-size: var(--text-sm);
+}
+
+.under-headline em {
+  color: var(--gold-bright);
+  font-style: normal;
+  font-weight: 600;
+}
+
+.under-headline a {
+  color: #fff;
+  text-decoration-color: rgba(231, 204, 123, 0.7);
+}
+
+/* What Matters carries its reading guide in the hero: keep it legible. */
+.what-matters-hero strong {
+  color: #fff;
+}
+
+.what-matters-hero a {
+  color: var(--gold-bright);
+}
+
+/* Hero spreads: headline left, deck right. The legacy grid placed the plain
+   <p> in the first free cell, which put the standfirst above the eyebrow.
+   These rules fix the reading order on screen: label, headline, deck. */
+@media (min-width: 941px) {
+  main :is(.research-hero, .understanding-hero, .what-matters-hero) > .container {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+    column-gap: clamp(2.25rem, 5vw, 4.5rem);
+    align-items: start;
+  }
+
+  main :is(.research-hero, .understanding-hero, .what-matters-hero) > .container > .section-label {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: start;
+    margin-bottom: 0.9rem;
+  }
+
+  main :is(.research-hero, .understanding-hero, .what-matters-hero) > .container > h1 {
+    grid-column: 1;
+    grid-row: 2;
+    margin: 0;
+  }
+
+  main :is(.research-hero, .understanding-hero, .what-matters-hero) > .container > p {
+    grid-column: 2;
+    max-width: 36rem;
+    margin-top: 0;
+  }
+
+  main .understanding-hero > .container > .under-headline {
+    grid-column: 1;
+    grid-row: 1;
+    margin-bottom: 0.6rem;
+  }
+
+  main .understanding-hero > .container > .section-label {
+    grid-row: 2;
+  }
+
+  main .understanding-hero > .container > h1 {
+    grid-row: 3;
+  }
+}
+
+/* The floating page index lands on the ink band at the top of a long read.
+   Give it its own paper card so it stays legible over any band. */
+@media (min-width: 1200px) {
+  .margin-outline-inner {
+    padding: 0.9rem 0.85rem 0.7rem;
+    background: rgba(251, 250, 247, 0.97);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--lift-1);
+  }
+
+  .margin-outline-label {
+    color: var(--gold-text);
+  }
+
+  .margin-outline a {
+    color: var(--muted);
+  }
+
+  .margin-outline a[aria-current="true"] {
+    color: var(--navy);
+    font-weight: 600;
+  }
+}
+
+/* ------------------------------------------------------- 3. PAGE RHYTHM */
+
+main {
+  background: var(--paper);
+}
+
+.home-section,
+.audience-note-section,
+.chart-section,
+.findings-section,
+.research-section,
+.understanding-section,
+.about-section,
+.legal-section,
+.privacy-section,
+.choosing-section {
+  padding-top: clamp(2.5rem, 4.5vw, 3.75rem);
+  padding-bottom: clamp(2.5rem, 4.5vw, 3.75rem);
+}
+
+.home-section {
+  border-top: 1px solid var(--border);
+}
+
+.home-section:first-of-type {
+  border-top: 0;
+}
+
+.home-section > .container > h2,
+.chart-section > .wide > h2 {
+  margin-top: 0.25rem;
+}
+
+/* Section headings on reading pages get a short gold rule above them. */
+.reading-body :is(.choosing-section, .research-section, .understanding-section, .about-section),
+.findings-body .choosing-section {
+  border-top: 1px solid var(--border);
+  padding-top: clamp(2.25rem, 4vw, 3rem);
+}
+
+.reading-body :is(.choosing-section, .research-section, .understanding-section, .about-section) > h2:first-child::before,
+.findings-body .choosing-section > h2:first-child::before {
+  content: "";
+  display: block;
+  width: 2.25rem;
+  height: 3px;
+  margin-bottom: 0.9rem;
+  background: var(--gold);
+  border-radius: 2px;
+}
+
+/* ---------------------------------------------------------- 4. CARDS, LISTS */
 
 .card,
 .sidebar-card,
@@ -205,10 +661,12 @@ sup {
 .chart-card,
 .fact-box,
 .callout,
-.pullout {
-  border-color: var(--border);
+.pullout,
+.audience-top-panel,
+.choosing-prestige-card {
+  border: 1px solid var(--border);
   border-radius: var(--radius);
-  box-shadow: var(--shadow-xs);
+  box-shadow: var(--lift-1);
 }
 
 .card,
@@ -216,156 +674,730 @@ sup {
   padding: var(--s-5);
 }
 
+/* Audience doors: the most visible cards on the site. */
 .audience-card {
+  position: relative;
+  background: #fff;
+  border-top: 3px solid var(--border-strong);
+  padding: 1.6rem 1.5rem 1.45rem;
   transition: border-color var(--ease), box-shadow var(--ease), transform var(--ease);
 }
 
 .audience-card:hover,
 .audience-card:focus-within {
+  border-top-color: var(--gold);
   border-color: var(--border-strong);
-  box-shadow: var(--shadow-sm);
-  transform: translateY(-2px);
+  box-shadow: var(--lift-2);
+  transform: translateY(-3px);
 }
 
-.pullout,
-.callout {
-  background: var(--surface);
+.audience-card .card-icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin-bottom: 1rem;
+  border-radius: 999px;
+  background: var(--gold-pale);
+  color: var(--navy);
 }
 
-.chart-card-band,
-.data-table thead th {
+.audience-card .card-icon svg {
+  width: 24px;
+  height: 24px;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.audience-card > :is(h2, h3) {
+  font-size: var(--text-lg);
+  color: var(--navy);
+}
+
+.audience-card .card-hook {
+  color: var(--muted);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.02rem;
+  line-height: 1.55;
+}
+
+/* The study facts read as an evidence strip on the one dark band in the
+   middle of the home page. */
+.home-study {
+  background-color: var(--navy-deep);
+  background-image: radial-gradient(46rem 24rem at 12% 0%, rgba(200, 161, 58, 0.16), transparent 62%);
+  color: var(--muted-inverse);
+  border-top: 0;
+}
+
+.home-study h2 {
+  color: #fff;
+}
+
+.home-study .section-label {
+  color: var(--gold-bright);
+}
+
+.home-study .section-label::before {
+  background: var(--gold-bright);
+}
+
+.home-study-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem 1.25rem;
+  margin: 1.5rem 0 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+
+.home-study-list li {
+  padding: 1rem 1.15rem;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-left: 3px solid var(--gold);
+  border-radius: var(--radius-sm);
+  color: var(--muted-inverse);
+}
+
+.home-study-list strong {
+  color: #fff;
+}
+
+.home-study-list .source-note a {
+  color: var(--gold-bright);
+}
+
+.home-study-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.75rem;
+  color: var(--muted-inverse);
+}
+
+.home-study-links a {
+  color: var(--gold-bright);
+  font-weight: 600;
+  text-decoration-color: rgba(231, 204, 123, 0.5);
+}
+
+/* Six parts of a good life: numbered objects, not a bulleted run-on. */
+.home-good-life-list {
+  counter-reset: good-life;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-good-life-list li {
+  counter-increment: good-life;
+  position: relative;
+  padding: 1.1rem 1.2rem 1.1rem 3.1rem;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--lift-1);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.home-good-life-list li::before {
+  content: counter(good-life, decimal-leading-zero);
+  display: block;
+  position: absolute;
+  left: 1.1rem;
+  top: 1.05rem;
+  font-family: var(--font-serif);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--gold-text);
+}
+
+.home-good-life-list strong {
+  display: block;
+  color: var(--navy);
+  font-size: var(--text-base);
+}
+
+/* The legacy layer paints a 58px ghost numeral in the corner; the small
+   ordered marker above replaces it. */
+.home-good-life-list li::after {
+  content: none;
+}
+
+.home-book .book-band {
   background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
 }
 
-/* --------------------------------------------------------------- interactions */
+/* Pullouts and terms: quiet bordered panels with a clear open/close. */
+details.pullout,
+.pullout {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--gold);
+  border-radius: var(--radius-sm);
+  box-shadow: none;
+  padding: 0.9rem 1.1rem;
+}
+
+details.pullout {
+  padding: 0;
+}
+
+details.pullout > summary {
+  padding: 0.9rem 1.1rem;
+  color: var(--navy);
+  font-weight: 600;
+}
+
+details.pullout[open] > summary {
+  border-bottom: 1px solid var(--border);
+}
+
+details.pullout > .pullout-body {
+  padding: 1rem 1.1rem 1.2rem;
+}
+
+.pull-quote,
+blockquote {
+  border-left: 3px solid var(--gold);
+  background: var(--gold-pale);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  padding: 1.1rem 1.4rem;
+  color: var(--navy);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: var(--text-md);
+  line-height: 1.55;
+}
+
+/* Contents rails on the long reads. */
+.contents {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--lift-1);
+  padding: 1.15rem 1.3rem;
+}
+
+.contents ol {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.15rem 1.75rem;
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.contents a {
+  color: var(--navy);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+
+.contents a:hover,
+.contents a:focus-visible {
+  border-bottom-color: var(--gold);
+}
+
+@media (max-width: 720px) {
+  .home-study-list,
+  .home-good-life-list,
+  .contents ol {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* --------------------------------------------------------- 5. INTERACTIONS */
 
 .btn {
   border-radius: var(--radius-sm);
   font-size: var(--text-sm);
   font-weight: 600;
-  letter-spacing: 0.005em;
+  letter-spacing: 0.01em;
   min-height: 44px;
-  padding: 0.65rem 1.15rem;
+  padding: 0.65rem 1.2rem;
   transition: background var(--ease), border-color var(--ease), color var(--ease),
     box-shadow var(--ease), transform var(--ease);
 }
 
-.btn:hover {
-  transform: none;
-  box-shadow: var(--shadow-xs);
-}
-
-.btn:active {
-  transform: translateY(1px);
-  box-shadow: none;
-}
-
 .btn-primary {
   background: var(--navy);
-  box-shadow: var(--shadow-xs);
+  background-image: none;
+  border: 1px solid var(--navy);
+  color: #fff;
+  box-shadow: 0 10px 20px -14px rgba(20, 41, 74, 0.8);
 }
 
 .btn-primary:hover {
-  background: var(--navy-700, #24476f);
+  background: var(--navy-700);
+  background-image: none;
+  border-color: var(--navy-700);
+  color: #fff;
+  transform: translateY(-1px);
+  box-shadow: 0 16px 28px -16px rgba(20, 41, 74, 0.85);
 }
 
 .btn-outline {
-  border-color: var(--border-strong);
-  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--navy);
 }
 
 .btn-outline:hover {
-  background: var(--surface);
   border-color: var(--navy);
+  background: #fff;
   color: var(--navy);
 }
 
 .btn-small {
   min-height: 38px;
-  padding: 0.45rem 0.8rem;
+  padding: 0.45rem 0.9rem;
   font-size: var(--text-sm);
 }
 
-/* -------------------------------------------------------------------- tables */
-
-/* Table data may be the one thing smaller than body text, but not by much and
-   not without air. */
-.data-table {
-  font-size: var(--text-sm);
+/* On a dark band a button has to survive the ink. */
+.choosing-hero .btn,
+.home-hero .btn,
+.page-hero .btn {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--navy-deep);
 }
 
-.data-table th {
-  font-size: var(--text-xs);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--muted);
-  padding: 0.7rem 0.85rem;
-  border-bottom: 1px solid var(--border-strong);
+/* ------------------------------------------------------------------ 6. QUIZ */
+
+.audience-quiz-shell {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--gold);
+  border-radius: var(--radius);
+  box-shadow: var(--lift-2);
+  overflow: hidden;
 }
 
-.data-table td {
-  padding: 0.7rem 0.85rem;
-  vertical-align: top;
-  border-bottom: 1px solid var(--border);
+/* The quiz opens on its own ink band, echoing the chapter opener above. */
+.audience-quiz-shell > .quiz-intro {
+  background: var(--navy-deep);
+  padding-top: clamp(1.3rem, 2.4vw, 1.9rem);
+  padding-bottom: clamp(1.1rem, 2vw, 1.5rem);
 }
 
-.data-table tbody tr:last-child td {
-  border-bottom: 0;
+.audience-quiz-shell > .quiz-intro h2 {
+  color: #fff;
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
 }
 
-.data-table tbody tr:nth-child(even) {
-  background: #fafbfc;
+.audience-quiz-shell > .quiz-intro p {
+  color: var(--muted-inverse);
 }
 
-/* -------------------------------------------------------------------- chrome */
-
-.site-header {
-  min-height: var(--header-h);
-}
-
-.site-header .container {
-  min-height: var(--header-h);
-}
-
-/* The audience hero had 60px of air above and 68px below the headline. At the
-   larger body size that pushed the first quiz answer past the fold on a
-   900px-tall laptop, which the layout check measures. 48/44 keeps the quiz
-   fully visible and reads tighter. */
-main :is(.audience-top, .choosing-hero) {
-  padding-top: 2.5rem;
-  padding-bottom: 1.75rem;
-}
-
-.audience-top-copy > p,
-.audience-top-copy .lede {
-  line-height: 1.5;
-}
-
-/* The quiz card spent 28px on top padding and 12px under its intro line. The
-   layout check wants the first question and its first answer inside a
-   900px-tall laptop. */
 .quiz-intro {
   padding-top: 0;
 }
 
 .quiz-intro-line {
-  margin-bottom: 0.25rem;
+  margin-bottom: 0.35rem;
+  color: var(--muted);
 }
 
-.quiz-choice {
-  padding-block: 0.45rem;
+.quiz-step {
+  color: var(--gold-text) !important;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.quiz-progress {
+  accent-color: var(--navy);
+  height: 6px;
+  border-radius: 999px;
 }
 
 .quiz-question {
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.6rem;
+  font-size: var(--text-lg);
+  color: var(--navy);
 }
 
-/* Anchor jumps must land below a 72px header, not a 96px guess. */
-html {
-  scroll-padding-top: calc(var(--header-h) + 16px);
+.quiz-choice {
+  padding-block: 0.55rem;
+  padding-inline: 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  transition: border-color var(--ease), background var(--ease), box-shadow var(--ease);
 }
 
-/* ------------------------------------------------------------------ figures */
+.quiz-choice + .quiz-choice {
+  margin-top: 0.4rem;
+}
+
+.quiz-choice:hover {
+  border-color: var(--border-strong);
+  background: #fffdf6;
+}
+
+.quiz-choice:has(input:checked) {
+  border-color: var(--navy);
+  background: var(--gold-pale);
+  box-shadow: inset 3px 0 0 var(--gold);
+}
+
+.quiz-choice input {
+  accent-color: var(--navy);
+}
+
+.quiz-nav .btn {
+  min-width: 7.5rem;
+}
+
+/* Results and sidebar summary cards. */
+.result-panel,
+.choosing-result {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--gold);
+  border-radius: var(--radius);
+  box-shadow: var(--lift-1);
+}
+
+.result-panel h3,
+.result-panel h2,
+.choosing-result h2,
+.choosing-result h3 {
+  color: var(--navy);
+}
+
+/* ---------------------------------------------------- 7. SIDEBARS, TABLES */
+
+.sidebar-card {
+  background: #fff;
+  border-radius: var(--radius);
+  box-shadow: var(--lift-1);
+}
+
+.sidebar-card h3,
+.sidebar-card h2 {
+  font-size: var(--text-sm);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold-text);
+}
+
+.sidebar-card[data-sidebar-result] {
+  background: var(--navy-deep);
+  border-color: var(--navy-deep);
+  color: var(--ink-inverse);
+}
+
+.sidebar-card[data-sidebar-result] :is(h2, h3) {
+  color: var(--gold-bright);
+}
+
+.sidebar-card[data-sidebar-result] a {
+  color: #fff;
+  text-decoration-color: var(--gold);
+}
+
+/* Data: navy header, generous cells, one hairline per row. */
+.data-table {
+  font-size: var(--text-sm);
+  border-collapse: separate;
+  border-spacing: 0;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.data-table thead th {
+  background: var(--navy-deep);
+  color: #fff;
+  font-size: var(--text-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.75rem 0.9rem;
+  border-bottom: 1px solid var(--navy-deep);
+}
+
+.data-table th {
+  font-size: var(--text-xs);
+  letter-spacing: 0.04em;
+  color: var(--navy);
+  padding: 0.75rem 0.9rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.data-table td {
+  padding: 0.75rem 0.9rem;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border);
+}
+
+.data-table tbody tr:last-child td,
+.data-table tbody tr:last-child th {
+  border-bottom: 0;
+}
+
+.data-table tbody tr:nth-child(even) {
+  background: #faf8f3;
+}
+
+.chart-card-band,
+.data-table thead th {
+  background: var(--navy-deep);
+}
+
+.chart-card {
+  background: #fff;
+}
+
+/* ------------------------------------------------------------------ 8. TOOLS */
+
+.tool-page {
+  background: var(--paper);
+  padding-top: clamp(2rem, 4vw, 3rem);
+}
+
+.tool-page .container {
+  max-width: 1000px;
+}
+
+.tool-page h1,
+.choosing-scorecard-shell h1 {
+  color: var(--navy);
+  font-size: clamp(2.1rem, 3.4vw, 3rem);
+  line-height: 1.05;
+}
+
+.tool-page > .container > p,
+.choosing-scorecard-shell > p,
+.choosing-scorecard-shell > h2 + p {
+  max-width: 68ch;
+}
+
+.tool-back a {
+  color: var(--muted);
+  border-bottom-color: var(--border-strong);
+}
+
+.tool-back a:hover {
+  color: var(--navy);
+  border-bottom-color: var(--gold);
+}
+
+.tool-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--lift-1);
+  padding: clamp(1.2rem, 2.4vw, 1.75rem);
+}
+
+.tool-card legend,
+.tool-card h2 {
+  color: var(--navy);
+}
+
+.tool-field label {
+  font-size: var(--text-sm);
+  letter-spacing: 0.01em;
+}
+
+.tool-field input,
+.tool-field select,
+.tool-field textarea {
+  padding: 0.65rem 0.8rem;
+  font-size: var(--text-base);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: #fffdf9;
+  transition: border-color var(--ease), box-shadow var(--ease);
+}
+
+.tool-field input:focus-visible,
+.tool-field select:focus-visible,
+.tool-field textarea:focus-visible {
+  outline: none;
+  border-color: var(--navy);
+  box-shadow: 0 0 0 3px rgba(200, 161, 58, 0.35);
+}
+
+.tool-actions {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.15rem;
+}
+
+.tool-prefill {
+  border-left: 4px solid var(--gold);
+  background: var(--gold-pale);
+  color: var(--ink);
+}
+
+.tool-status {
+  color: var(--navy);
+}
+
+/* Scorecard: a table that behaves like a desktop tool. */
+.scorecard-tabs {
+  border-bottom: 1px solid var(--border);
+}
+
+.scorecard-tabs button[aria-selected="true"],
+.scorecard-tabs button[aria-pressed="true"] {
+  color: var(--navy);
+  border-bottom: 3px solid var(--gold);
+}
+
+.scorecard-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--text-sm);
+}
+
+.scorecard-table thead th,
+.scorecard-table thead td {
+  background: var(--navy-deep);
+  color: #fff;
+  padding: 0.7rem 0.8rem;
+}
+
+.scorecard-table tbody th,
+.scorecard-table tbody td {
+  padding: 0.65rem 0.8rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.scorecard-table tbody tr:nth-child(even) {
+  background: #faf8f3;
+}
+
+.scorecard-rating button {
+  border-radius: 999px;
+}
+
+.scorecard-rating button[aria-pressed="true"],
+.scorecard-rating button.is-selected {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #fff;
+}
+
+/* ------------------------------------------------------------ 9. FOOTER, DIALOG */
+
+.site-footer {
+  background-color: var(--navy-deep);
+  background-image:
+    radial-gradient(46rem 24rem at 12% 0%, rgba(200, 161, 58, 0.14), transparent 60%),
+    linear-gradient(180deg, #14294a 0%, #0b1a31 100%);
+  border-top: 3px solid var(--gold);
+  color: var(--ink-inverse);
+}
+
+.site-footer::before {
+  display: none;
+}
+
+.footer-name {
+  font-family: var(--font-serif);
+  font-size: 1.6rem;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+
+.footer-brand p {
+  color: var(--muted-inverse);
+}
+
+.footer-brand strong {
+  color: #fff;
+}
+
+.footer-nav {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.35rem 2rem;
+}
+
+.footer-nav a {
+  color: var(--muted-inverse);
+}
+
+.footer-nav a:hover,
+.footer-nav a:focus-visible {
+  color: var(--gold-bright);
+}
+
+.footer-cite {
+  color: var(--muted-inverse);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  padding-top: 1.25rem;
+}
+
+.footer-meta {
+  color: #93a4b8;
+}
+
+.footer-meta a {
+  color: var(--muted-inverse);
+}
+
+.notes-panel {
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 0 0 1px rgba(20, 41, 74, 0.05), 0 40px 90px -40px rgba(8, 18, 34, 0.6);
+}
+
+.notes-panel::backdrop {
+  background: rgba(9, 20, 37, 0.58);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+
+.notes-header {
+  background: var(--navy-deep);
+  color: var(--ink-inverse);
+  padding: 1.1rem 1.35rem;
+}
+
+.notes-header .section-label {
+  color: var(--gold-bright);
+}
+
+.notes-header .section-label::before {
+  background: var(--gold-bright);
+}
+
+.notes-header h2 {
+  color: #fff;
+  font-size: var(--text-lg);
+}
+
+.notes-close {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.notes-list li::marker {
+  color: var(--gold-text);
+}
+
+/* -------------------------------------------------------------- 10. FIGURES */
 
 .chart-figure,
 .figure-photo {
@@ -377,15 +1409,62 @@ html {
   border-radius: var(--radius-sm);
 }
 
-/* ---------------------------------------------------------------- focus state */
+.figure-label {
+  color: var(--gold-text) !important;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* ------------------------------------------------------------ 11. FOCUS, PRINT */
 
 :focus-visible {
-  outline: 2px solid var(--navy);
+  outline: 2px solid var(--gold);
   outline-offset: 2px;
   border-radius: var(--radius-xs, 4px);
 }
 
-/* ------------------------------------------------------------------- print */
+/* The reading-progress thread sat on the very top edge, above the masthead,
+   where it read as a stray gold line. It belongs on the masthead's foot. */
+.read-progress {
+  inset: var(--header-h) 0 auto;
+  z-index: 61;
+}
+
+html {
+  scroll-padding-top: calc(var(--header-h) + 16px);
+}
+
+@media (max-width: 960px) {
+  .primary-nav {
+    background: var(--navy-deep);
+  }
+
+  .primary-nav > a {
+    color: var(--ink-inverse);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .nav-dropdown-menu {
+    background: #fff;
+  }
+
+  .nav-dropdown-toggle {
+    color: var(--ink-inverse);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .audience-card,
+  .btn,
+  .quiz-choice {
+    transition: none;
+  }
+
+  .audience-card:hover,
+  .btn-primary:hover {
+    transform: none;
+  }
+}
 
 @media print {
   .btn,
@@ -399,6 +1478,29 @@ html {
   body {
     font-size: 11pt;
     line-height: 1.45;
+    background: #fff;
+  }
+
+  .home-hero,
+  .choosing-hero,
+  .what-matters-hero,
+  .page-hero,
+  .audience-quiz-shell > .quiz-intro,
+  .site-header,
+  .site-footer {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  .home-hero h1,
+  .choosing-hero h1,
+  .what-matters-hero h1,
+  .page-hero h1,
+  .home-hero .lede,
+  .choosing-hero .lede,
+  .home-hero .section-label,
+  .choosing-hero .section-label {
+    color: #000 !important;
   }
 
   h1,

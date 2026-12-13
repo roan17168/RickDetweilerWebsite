@@ -1,6 +1,22 @@
 # Design overhaul plan — What College Is Really For
 
-Status: **plan + measured baseline, pilot in progress**. Nothing here changes page text; every workstream is CSS, markup wrappers and images only. `_kit/pages/*.md` stays the copy of record and `_kit/checks/check-text.js` must stay at 100% after every workstream.
+Status: **design pass shipped**. The foundation and the site-wide visual layer are in `src/styles/tokens.css` and `src/styles/overhaul.css`; captures are in `artifacts/design/redesign/` and the measured result is in `artifacts/design/style-audit-redesign.json`. Nothing here changes page text; every workstream is CSS, markup wrappers and images only. `_kit/pages/*.md` stays the copy of record and `_kit/checks/check-text.js` must stay at 100% after every workstream.
+
+### What shipped in this pass
+
+One visual identity across every tab: an ink-navy masthead and chapter-opener band (home, all seven audience pages, the guides, About, Privacy and 404), warm paper reading surfaces, gold as the single accent, reworked audience cards, study and outcome strips, quiz shell and answer states, sidebar cards, table headers, tool form controls and the footer. The floating page index is now a paper card so it stays legible over a dark band, and the reading-progress thread sits on the masthead foot instead of the window edge.
+
+Measured after the pass (1440px, all 18 public pages; see `artifacts/design/style-audit-redesign.json`):
+
+| Rule | Before the overhaul | After |
+| --- | --- | --- |
+| Text below the 13px caption step | 9.33–12.64px read as small print on every page | none; smallest 13px |
+| Body/measure | 143- and 116-character lines on three audience pages | 52–86 characters |
+| Distinct type sizes | 14–23 per page | 12–19 per page |
+| Body contrast | 11.6:1 | 13.7:1 |
+| Cards and edges | 10 radii, 6 shadows, hairline #e2e8f0 | 4-step radius, one lift, readable borders |
+
+Layout and text checks stay authoritative: `check-layout.js` still requires the first quiz answer to end by 900px on a laptop, which is why the audience bands keep a tight 1.1–1.4rem top padding.
 
 ---
 

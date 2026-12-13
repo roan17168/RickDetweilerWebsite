@@ -734,6 +734,7 @@
     var note = document.querySelector('[data-scorecard-prefill]');
     if (note && outcomes && outcomes.length) {
       note.textContent = 'Your top result, ' + outcomes.join(' and ') + ', is starred below.';
+      note.hidden = false;
     }
   };
 

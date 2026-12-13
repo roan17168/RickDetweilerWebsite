@@ -1,0 +1,97 @@
+{
+  "index": {
+    "desktop": 4146,
+    "tablet": 4910,
+    "phone": 7693
+  },
+  "choosing-a-college": {
+    "desktop": 7333,
+    "tablet": 7768,
+    "phone": 11416
+  },
+  "in-college": {
+    "desktop": 5065,
+    "tablet": 6039,
+    "phone": 12203
+  },
+  "parents": {
+    "desktop": 7520,
+    "tablet": 7804,
+    "phone": 11183
+  },
+  "counselors": {
+    "desktop": 5269,
+    "tablet": 5635,
+    "phone": 7892
+  },
+  "faculty": {
+    "desktop": 5187,
+    "tablet": 5594,
+    "phone": 12019
+  },
+  "college-leaders": {
+    "desktop": 10634,
+    "tablet": 9577,
+    "phone": 14724
+  },
+  "policymakers": {
+    "desktop": 5664,
+    "tablet": 6235,
+    "phone": 9258
+  },
+  "understanding-college": {
+    "desktop": 11936,
+    "tablet": 9983,
+    "phone": 15258
+  },
+  "what-matters": {
+    "desktop": 5881,
+    "tablet": 6788,
+    "phone": 10564
+  },
+  "the-research": {
+    "desktop": 9820,
+    "tablet": 8924,
+    "phone": 13914
+  },
+  "about": {
+    "desktop": 5739,
+    "tablet": 5372,
+    "phone": 7590
+  },
+  "privacy": {
+    "desktop": 5552,
+    "tablet": 4972,
+    "phone": 6519
+  },
+  "foundation": {
+    "desktop": 4396,
+    "tablet": 4623,
+    "phone": 6965
+  },
+  "college-scorecard": {
+    "desktop": 4161,
+    "tablet": 3905,
+    "phone": 6188
+  },
+  "semester-plan": {
+    "desktop": 2687,
+    "tablet": 2617,
+    "phone": 3223
+  },
+  "course-self-audit": {
+    "desktop": 3759,
+    "tablet": 3542,
+    "phone": 4272
+  },
+  "leaders-checklist": {
+    "desktop": 5037,
+    "tablet": 4894,
+    "phone": 7252
+  },
+  "policy-brief": {
+    "desktop": 4730,
+    "tablet": 4665,
+    "phone": 6293
+  }
+}

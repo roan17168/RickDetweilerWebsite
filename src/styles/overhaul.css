@@ -1,0 +1,409 @@
+/* Revision 7 design overhaul — migration layer.
+
+   The site is styled by three generations of stylesheets (pages.css,
+   visual.css, refine.css) that each override the last with hard-coded values.
+   This file is loaded last on purpose: it re-establishes the design system from
+   tokens over the top of those layers, so the overhaul can be reviewed as one
+   change. Workstreams then absorb these rules into components.css and the
+   per-page files and finally delete this file (see DESIGN_OVERHAUL.md,
+   workstream J).
+
+   Rules here are deliberately narrow: type, measure, edges, elevation, rhythm
+   and density. Nothing here moves a page's layout, hides content or touches
+   markup, so the layout and text checks stay meaningful.
+*/
+
+/* ---------------------------------------------------------------- typography */
+
+body {
+  font-size: var(--text-base);
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  letter-spacing: -0.012em;
+}
+
+h1 {
+  font-size: var(--text-2xl);
+  line-height: 1.08;
+  letter-spacing: -0.022em;
+}
+
+h2 {
+  font-size: var(--text-xl);
+  line-height: 1.14;
+  letter-spacing: -0.016em;
+}
+
+h3 {
+  font-size: var(--text-lg);
+  line-height: 1.28;
+}
+
+h4 {
+  font-size: var(--text-md);
+  line-height: 1.35;
+}
+
+/* The home hero is the one place allowed the largest step. */
+.home-hero h1 {
+  font-size: var(--text-3xl);
+  line-height: 1.04;
+}
+
+.lede,
+.home-hero-standfirst,
+.audience-top-copy .lede {
+  font-size: var(--text-md);
+  line-height: 1.55;
+}
+
+.section-label,
+.card-label,
+.contents-label,
+.chart-legend,
+.chart-caption {
+  font-size: var(--text-xs);
+  letter-spacing: 0.08em;
+}
+
+/* Nothing a reader has to read sits below the small step. */
+.small,
+.meta,
+.photo-credit,
+.chart-note,
+.chart-subtitle,
+.quiz-note,
+.field-help,
+.tool-help,
+figcaption,
+caption {
+  font-size: var(--text-xs);
+  line-height: 1.5;
+}
+
+/* Chrome text: navigation, the brand tag, figure labels and the small call to
+   action inside a card were all 10-13px. They are interface text and belong at
+   the small step, not in the fine print. */
+.primary-nav a {
+  font-size: var(--text-sm);
+}
+
+.brand-tag,
+.figure-label,
+.home-hero-copy .section-label,
+.section-label,
+.sidebar-card .section-label {
+  font-size: var(--text-xs);
+}
+
+.audience-card .btn,
+.audience-card .btn-small,
+.sidebar-card .btn,
+.sidebar-card .btn-small {
+  font-size: var(--text-sm);
+}
+
+/* These five floors must beat three legacy layers that set the same element in
+   a page scope at a smaller size. Workstream J folds them into the owning
+   stylesheet and removes the !important with this file. */
+.section-label {
+  font-size: var(--text-xs) !important;
+}
+
+.hero-figures .figure-label,
+.figure-label {
+  font-size: var(--text-xs) !important;
+}
+
+.quiz-step,
+.scorecard-tabs button,
+.scorecard-college-label,
+.scorecard-rating,
+.scorecard-rating button,
+.scorecard-where-inline,
+.scorecard-strong-count {
+  font-size: var(--text-xs) !important;
+}
+
+/* Rating buttons and select options are interactive, so they get the small
+   step rather than the caption step. */
+.scorecard-table select,
+.scorecard-table option,
+.scorecard-rating button {
+  font-size: var(--text-sm) !important;
+}
+
+sup {
+  font-size: 0.76em;
+}
+
+.source-note {
+  font-size: inherit;
+}
+
+/* --------------------------------------------------------------- readability */
+
+/* 45-90 characters per line, with long text landing near 66. The container
+   stays as wide as the grid needs; the running text does not. */
+.choosing-section > p,
+.choosing-section > ul > li,
+.choosing-section > ol > li,
+.audience-top-copy > p,
+.audience-top-panel > p,
+.quiz-intro > p,
+.quiz-intro-line,
+.pull-quote p,
+.reading > p,
+.reading > ul > li,
+.reading-body > p,
+.research-section > p,
+.legal-section > p,
+.privacy-section > p,
+.term + p,
+.tool-intro > p {
+  max-width: 66ch;
+}
+
+.choosing-section > p,
+.reading > p,
+.legal-section > p,
+.privacy-section > p,
+.research-section > p {
+  margin-bottom: 1.1em;
+}
+
+/* Wide containers that hold one running paragraph rather than a grid. */
+.choosing-hero-copy.audience-top-copy > p,
+.audience-top-copy > p,
+.container > p,
+.quiz-skip,
+.quiz-instruction,
+.quiz-intro > p,
+.tool-questions-body p,
+.footer-inner p,
+.footer-cite,
+.about-section > p,
+.about-section > ul > li,
+.counselors-section > p,
+.faculty-section > p,
+.policymakers-section > p,
+.leaders-section > p {
+  max-width: 66ch;
+}
+
+/* --------------------------------------------------------------- edges, cards */
+
+.card,
+.sidebar-card,
+.audience-card,
+.chart-card,
+.fact-box,
+.callout,
+.pullout {
+  border-color: var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-xs);
+}
+
+.card,
+.sidebar-card {
+  padding: var(--s-5);
+}
+
+.audience-card {
+  transition: border-color var(--ease), box-shadow var(--ease), transform var(--ease);
+}
+
+.audience-card:hover,
+.audience-card:focus-within {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-2px);
+}
+
+.pullout,
+.callout {
+  background: var(--surface);
+}
+
+.chart-card-band,
+.data-table thead th {
+  background: var(--surface-alt);
+}
+
+/* --------------------------------------------------------------- interactions */
+
+.btn {
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  min-height: 44px;
+  padding: 0.65rem 1.15rem;
+  transition: background var(--ease), border-color var(--ease), color var(--ease),
+    box-shadow var(--ease), transform var(--ease);
+}
+
+.btn:hover {
+  transform: none;
+  box-shadow: var(--shadow-xs);
+}
+
+.btn:active {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+.btn-primary {
+  background: var(--navy);
+  box-shadow: var(--shadow-xs);
+}
+
+.btn-primary:hover {
+  background: var(--navy-700, #24476f);
+}
+
+.btn-outline {
+  border-color: var(--border-strong);
+  background: var(--surface);
+}
+
+.btn-outline:hover {
+  background: var(--surface);
+  border-color: var(--navy);
+  color: var(--navy);
+}
+
+.btn-small {
+  min-height: 38px;
+  padding: 0.45rem 0.8rem;
+  font-size: var(--text-sm);
+}
+
+/* -------------------------------------------------------------------- tables */
+
+/* Table data may be the one thing smaller than body text, but not by much and
+   not without air. */
+.data-table {
+  font-size: var(--text-sm);
+}
+
+.data-table th {
+  font-size: var(--text-xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 0.7rem 0.85rem;
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.data-table td {
+  padding: 0.7rem 0.85rem;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border);
+}
+
+.data-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.data-table tbody tr:nth-child(even) {
+  background: #fafbfc;
+}
+
+/* -------------------------------------------------------------------- chrome */
+
+.site-header {
+  min-height: var(--header-h);
+}
+
+.site-header .container {
+  min-height: var(--header-h);
+}
+
+/* The audience hero had 60px of air above and 68px below the headline. At the
+   larger body size that pushed the first quiz answer past the fold on a
+   900px-tall laptop, which the layout check measures. 48/44 keeps the quiz
+   fully visible and reads tighter. */
+main :is(.audience-top, .choosing-hero) {
+  padding-top: 2.5rem;
+  padding-bottom: 1.75rem;
+}
+
+.audience-top-copy > p,
+.audience-top-copy .lede {
+  line-height: 1.5;
+}
+
+/* The quiz card spent 28px on top padding and 12px under its intro line. The
+   layout check wants the first question and its first answer inside a
+   900px-tall laptop. */
+.quiz-intro {
+  padding-top: 0;
+}
+
+.quiz-intro-line {
+  margin-bottom: 0.25rem;
+}
+
+.quiz-choice {
+  padding-block: 0.45rem;
+}
+
+.quiz-question {
+  margin-bottom: 0.5rem;
+}
+
+/* Anchor jumps must land below a 72px header, not a 96px guess. */
+html {
+  scroll-padding-top: calc(var(--header-h) + 16px);
+}
+
+/* ------------------------------------------------------------------ figures */
+
+.chart-figure,
+.figure-photo {
+  border-radius: var(--radius);
+}
+
+.figure-photo img,
+.portrait img {
+  border-radius: var(--radius-sm);
+}
+
+/* ---------------------------------------------------------------- focus state */
+
+:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 2px;
+  border-radius: var(--radius-xs, 4px);
+}
+
+/* ------------------------------------------------------------------- print */
+
+@media print {
+  .btn,
+  .site-header,
+  .site-footer,
+  .notes-panel,
+  .contents {
+    box-shadow: none;
+  }
+
+  body {
+    font-size: 11pt;
+    line-height: 1.45;
+  }
+
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+}

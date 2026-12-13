@@ -1,0 +1,283 @@
+# Design overhaul plan — What College Is Really For
+
+Status: **plan + measured baseline, pilot in progress**. Nothing here changes page text; every workstream is CSS, markup wrappers and images only. `_kit/pages/*.md` stays the copy of record and `_kit/checks/check-text.js` must stay at 100% after every workstream.
+
+---
+
+## 1. Why the site reads as unfinished
+
+This is not an opinion. It is measured on the built site at 1440px, with captures in `artifacts/design/baseline/` and numbers in `artifacts/design/style-audit-before.json`.
+
+| Symptom | Measurement | What it produces on screen |
+| --- | --- | --- |
+| Type scale is a continuum, not a scale | 14–23 distinct font sizes per page | Nothing looks deliberately bigger than anything else; hierarchy comes from luck |
+| Common text far below 16px | 9.33px, 10.56px, 11.2px, 12px, 12.64px on every one of 18 pages | Captions, table cells, labels and metadata read as "small print"; the page feels like a printout |
+| Line length uncontrolled | 116, 143 and 143 characters on Counselors, In College and Parents; 86–94 on the long reads | Long lines make the eye lose the line return; the page feels like a wall |
+| Three generations of stylesheets stacked | `pages.css` 2,842 lines, `refine.css` 3,260, `visual.css` 1,897, total 14,256 lines | Later layers override earlier ones with hard-coded values, so tokens do not actually control the page |
+| Decoration inventory is unbounded | 10 border radii, 6 shadow variants, 15 text colours per page | Cards, pills and callouts do not read as one family |
+| Hairline borders carry the structure | `--border` #e2e8f0 on parchment = **1.20:1** | Card edges nearly disappear, so cards read as loose text instead of objects |
+| Section rhythm is ad hoc | Section paddings differ page to page; header 69px vs `scroll-padding-top: 96px` | Anchor jumps land in the wrong place; pages feel hand-assembled |
+| Tables are spreadsheets | 148 nodes at 11.2px on the scorecard; 12px data cells | The tool that should feel most useful feels least designed |
+
+Captured baseline: `artifacts/design/baseline/` — 16 pages × desktop and phone, full page.
+
+Reproduce at any time:
+
+```
+python3 -m http.server 8000
+node artifacts/design/style-audit.js --json artifacts/design/style-audit-before.json
+node artifacts/design/capture.js --out artifacts/design/baseline --tag baseline
+```
+
+---
+
+## 2. What the research says (and what we take from it)
+
+| Source | Finding we adopt |
+| --- | --- |
+| [USWDS typography](https://designsystem.digital.gov/components/typography) | Body text at least 16px; most running text between 45 and 90 characters per line; ~66 characters is the target for long text |
+| [HarvardSites typographic scale](https://designsystem.harvardsites.harvard.edu/news/2025/05/typographic-scale) | No text below 1rem except captions and legal; legibility driven by x-height |
+| [UW–Madison design principles](https://uwtheme.brand.wisc.edu/guides/design-principles) | *"Text uses a small set of deliberate font sizes and weights, not many competing ones"*; emphasis saved for the few things that matter; *"Cards hold a few lines of content, not mini-pages"*; separators used sparingly |
+| [Modular scale guidance](https://font-inspector.com/guides/build-a-typography-scale) | 1.2 for content-heavy UI, 1.25 for editorial; 6–8 named steps total; use `rem`, not `px` |
+| [Fluid type guidance](https://css.dev/learn/fluid-type) | Every `clamp()` needs a `rem` component so browser zoom still works (WCAG 1.4.4); max ≤ 2.5× min |
+| [css-tricks: fluid type and spacing](https://css-tricks.com/consistent-fluidly-scaling-type-and-spacing) | One shared scale drives type *and* space, so the whole page breathes together |
+| [NN/g visual hierarchy](https://nngroup.com/articles/visual-hierarchy-ux-definition/) | Emphasis is relative: if nine things are bold, none of them are |
+| [UKRI web design guidance](https://www.ukri.org/councils/esrc/impact-toolkit-for-economic-and-social-sciences/how-to-develop-and-maintain-a-website/designing-a-website) | Subtle, coordinated colour; plenty of white space; solid backgrounds; no decorative motion |
+
+Contrast measured on the current palette: body text is already good (10.4:1 ink, 5.4:1 muted, 5.0:1 gold-dark on parchment). **Colour is not the problem; scale, spacing, edges and rhythm are.**
+
+---
+
+## 3. Design direction: "the research institute"
+
+The site sells evidence. It should look like a serious published report that a design studio finished — closer to Pew Research, MIT Press and a university brand system than to a startup landing page.
+
+**Character:** quiet authority. Generous white space. One accent, used rarely. Serif for the argument, sans for the interface. Data presented as the hero, not as an ornament.
+
+Five rules that settle most decisions:
+
+1. **One scale, seven steps.** Every size on the site comes from `--text-*`. Nothing else is allowed.
+2. **Nothing below 16px that a reader must read.** Table data may go to 14px, captions to 13px, and nothing else.
+3. **66 characters is the reading measure.** Long-form text is capped at `68ch`; wide pages keep wide *grids*, not wide *paragraphs*.
+4. **Cards are objects.** Surface + border at ~1.5:1 + one soft shadow; two elevations only (rest and raised). No card inside a card.
+5. **Accent is a signal, not decoration.** Gold marks the current item, the key number and the primary action. Everywhere else: ink, navy, paper.
+
+---
+
+## 4. Foundation spec (workstream A, everything depends on it)
+
+### 4.1 Type scale
+
+Seven steps, 1.25 ratio on desktop and 1.2 on phones, each with a `rem` component so zoom keeps working.
+
+```css
+--text-xs:  clamp(0.8125rem, 0.79rem + 0.11vw, 0.875rem);   /* 13 → 14  captions, labels, notes */
+--text-sm:  clamp(0.875rem,  0.85rem + 0.14vw, 0.9375rem);  /* 14 → 15  table data, meta, buttons */
+--text-base:clamp(1rem,     0.97rem + 0.16vw, 1.0625rem);   /* 16 → 17  body */
+--text-md:  clamp(1.0625rem,1.01rem + 0.28vw, 1.1875rem);   /* 17 → 19  lede, quiz questions */
+--text-lg:  clamp(1.25rem,  1.16rem + 0.42vw, 1.4375rem);   /* 20 → 23  h3, card titles */
+--text-xl:  clamp(1.5rem,   1.33rem + 0.75vw, 1.8125rem);   /* 24 → 29  h2 */
+--text-2xl: clamp(1.875rem, 1.56rem + 1.4vw,  2.5rem);      /* 30 → 40  h1 */
+--text-3xl: clamp(2.25rem,  1.68rem + 2.5vw,  3.25rem);     /* 36 → 52  home hero only */
+```
+
+Mapping: `h1 → 2xl` (home hero `3xl`), `h2 → xl`, `h3 → lg`, `h4 → md`, body `base`, `.lede → md`, `.section-label → xs` with 0.09em tracking, buttons `sm`, table cells `sm`, footnotes/notes `xs`.
+
+### 4.2 Space scale (8pt)
+
+```css
+--space-1: 0.25rem; --space-2: 0.5rem;  --space-3: 0.75rem; --space-4: 1rem;
+--space-5: 1.5rem;  --space-6: 2rem;    --space-7: 2.5rem;  --space-8: 3rem;
+--space-9: 4rem;    --space-10: 5rem;   --space-11: 6rem;   --space-12: 7.5rem;
+--section-y: clamp(2.75rem, 5vw, 4.5rem);      /* every section top/bottom */
+--stack-sm: var(--space-2); --stack: var(--space-4); --stack-lg: var(--space-6);
+```
+
+Old `--s-1 … --s-10` stay as aliases during migration, then are deleted.
+
+### 4.3 Colour (refined, same family)
+
+Keep navy and gold; remove near-duplicates. Add one accent tint and one hairline that is actually visible.
+
+```css
+--navy-900:#10233c; --navy:#1b365d; --navy-700:#24476f; --navy-500:#3a5b82;
+--ink:#1f2d3d; --muted:#55677a; --faint:#6b7c8f;
+--paper:#fbfaf7; --surface:#ffffff; --surface-alt:#f4f6f9;
+--line:#d8dee6;          /* hairline: ~1.5:1, visible at 1px */
+--line-strong:#8d9aab;   /* interactive edges: 3.1:1 */
+--gold:#c9a227; --gold-ink:#7a5f10; --gold-pale:#fbf5e3;
+```
+
+Retire: `--navy-soft`, `--navy-light`, `--border`, `--border-strong`, `--parchment`, `--gold-dark` (aliased for one release, then removed).
+
+### 4.4 Shape and elevation
+
+```css
+--radius-xs:4px; --radius-sm:8px; --radius:12px; --radius-pill:999px;
+--shadow-xs:0 1px 2px rgba(16,35,60,.06);
+--shadow-sm:0 1px 3px rgba(16,35,60,.07), 0 6px 16px -10px rgba(16,35,60,.20);
+--shadow-lg:0 24px 48px -24px rgba(16,35,60,.30);
+--ease:160ms cubic-bezier(.2,.7,.3,1);
+```
+
+Radii allowed: 4 (inputs, chips), 8 (buttons, tables), 12 (cards, panels), pill (status only). Shadows allowed: xs, sm, lg — nothing else.
+
+### 4.5 Layout
+
+```css
+--container:1160px; --reading:68ch; --wide:1000px; --sidebar:300px;
+--gutter:clamp(1.25rem, 4vw, 2.5rem);
+```
+
+`scroll-padding-top: var(--header-h)` with `--header-h: 72px`, and the header must actually measure 72px.
+
+---
+
+## 5. Component catalogue
+
+Each row is a contract: current fault → target → test.
+
+| Component | Current fault | Target | Test |
+| --- | --- | --- | --- |
+| Header / nav | 69px tall, no elevation change on scroll, cramped links | 72px, single hairline, current page marked by a 2px gold underline, 44px hit targets, sticky with shadow after 40px scroll | Capture at 390/768/1440; keyboard tab shows all links; no overlap with `scroll-padding` |
+| Home hero | h1 at 65.6px, lede measure 38 chars, cards float without weight | `--text-3xl` capped at 52px, `68ch` lede, 2-column grid 7/5, stat strip aligned to the same baseline | Measure 45–90 chars; hero height ≤ 1.1 viewport at 1440×900 |
+| Audience card | 7 pale cards, gold label, tiny "Start the 2-minute quiz" links | One card family: icon 40px, title `lg`, one-line promise `sm`, gold-tinted footer action with arrow; hover raises to `--shadow-sm` and shifts the arrow 2px | All 7 cards equal height; focus ring visible; tap target ≥ 44px |
+| Section header | h2 at 36.8px with inconsistent eyebrow spacing | Eyebrow (`xs`, tracked) + h2 (`xl`) + optional lede (`md`, 68ch), 8–12px apart, 40px to content | Spacing identical on all 14 pages (measure in the audit) |
+| Stat strip | Numbers and labels same weight, cramped | Number `2xl` navy, label `xs` muted uppercase, hairline dividers | 4 stats align on one baseline at 768px |
+| Callout / finding | Border-left gold on pale, no icon, no label | Paper card, 3px gold left rule, `FINDING` eyebrow, body `base` max 68ch | Contrast ≥ 4.5:1 for all text |
+| Pull quote | Lora italic at body size | `lg` italic, 2px gold rule above, attribution `sm` | Quote is visually distinct from body but not larger than h2 |
+| Data table | 11.2px cells, tight padding, no rhythm | Header `sm` uppercase on `--surface-alt`, cells `sm` with 12px/16px padding, zebra rows, numeric column right-aligned, sticky header on long tables | No cell text < 14px; horizontal scroll only on phone with a fade edge |
+| Tabs | Underline tabs inconsistent with pills elsewhere | One tab component: 44px, 8px radius, active = navy fill + white text | Active state contrast ≥ 4.5:1 |
+| Contents list | Plain link list | Two-column on desktop, 1 on phone; active section marked with gold dot | Keyboard reachable; `aria-current` on scroll |
+| Quiz shell | Card with uneven internal spacing | Question `md`, options as 44px rows with 1px border, selected = navy border + pale fill; progress as 5px track | Options never shift height on select |
+| Result card | Dense paragraph stack | Result title `xl`, one-line lead `md`, three labelled advice blocks, actions as a row of `btn-sm` | Max 68ch; print view keeps the result only |
+| Tool form | Fields at 12.6px labels | Labels `sm` semibold, inputs 44px, focus ring gold, help text `xs` | Every field labelled (already enforced); no input below 16px text |
+| Notes panel | Slide-over, list of numbers | 480px panel, `xl` title, numbered entries `sm` with 68ch, close button 44px | Escape closes; focus trapped |
+| Footer | Eight link columns, small text | Four columns, `sm` links, `xs` legal, 48px of air above | All links reachable; no text below 13px |
+| Buttons | Three variants, inconsistent height and radius | Primary navy, secondary outline `--line-strong`, ghost gold; all 44px (36px small), 8px radius, one shadow level | Contrast and 44px target checks |
+| Figures / charts | Chart at small type, table toggle unstyled | Figure caption `sm` + source `xs`; table toggle as ghost button; bars with 3px radius | Caption and source always present |
+| Print | Print CSS per page | One shared print sheet: hide chrome, keep result/table, `@page` margin 18mm | Print the scorecard and one long read to PDF |
+
+---
+
+## 6. Page matrix
+
+| Page | Workstream | Main moves |
+| --- | --- | --- |
+| Home | C | Hero, 7 audience cards, stat strip, navy evidence band, good-life grid, book block |
+| Choosing a College | D | Hero, quiz shell, sidebar, two-column reading, long-text measure, scorecard CTA |
+| In College | D | Five moves as a numbered vertical rhythm, hard-truth cards, plan CTA |
+| Parents | E | Cost and check blocks as cards, phone disclosures, checklist CTA |
+| Counselors | E | Kit download panel, quiz shell, glossary disclosures, table set |
+| Faculty | F | Practice cards, audit items, variant sets, workshop kit |
+| College Leaders | F | Mission table, 8-row checklist, two quotations, survey lists |
+| Policymakers | F | Findings, Washington blocks, brief table, generator CTA |
+| Understanding College | G | 7 quotations, 5 misconceptions, 5 questions, timeline |
+| What Matters | G | Big-picture chart, 6 outcome sections, data tables |
+| The Research | G | 5 findings, bar figures, method tables, citation block |
+| About / Privacy / Foundation | I | Portrait, milestones, fact box, legal typography |
+| Five tool pages | H | Scorecard table, forms, print sheets, result panels |
+| Header, footer, notes, quiz, buttons, tables | B | Shared chrome and components |
+
+---
+
+## 7. Workstreams (the swarm)
+
+Ten streams. A is a hard dependency; B–I run in parallel after A freezes the tokens; J closes.
+
+| # | Stream | Owns (write) | Never touches | Deliverable | Definition of done |
+| --- | --- | --- | --- | --- | --- |
+| A | Foundation | `src/styles/tokens.css`, `src/styles/base.css`, `src/styles/components.css` (tokens + primitives only), `build.js` (CSS order) | Any `src/pages/**`, any page CSS | New tokens, type/space mapping, button + card + table + section primitives | `style-audit.js` shows ≤ 8 sizes per page, nothing < 14px, measure 45–90; check-text 100% |
+| B | Chrome | `src/partials/header.html`, `src/partials/footer.html`, `src/styles/layout.css`, notes panel block in `components.css` | Page CSS | Header, nav, footer, notes panel, skip link | Keyboard pass; sticky offset matches `--header-h`; captures at 3 widths |
+| C | Home | `src/pages/home.html`, `src/styles/pages.css` (`.home-*` only) | Other page CSS | Hero, audience cards, stats, evidence band, book block | 7 equal cards; hero ≤ 1.1 viewport; capture diff |
+| D | Choosing + In College | `src/pages/choosing*.html`, `src/pages/in-college.html`, `src/styles/pages.css` (`.choosing-*`, `.in-college-*`), `src/scripts/choosing.js` (markup only) | Tokens | Quiz shell, sidebar, reading measure, five-move rhythm | Measure 45–90 on both; quiz still scores; captures |
+| E | Parents + Counselors | their pages + `.parents-*`, `.counselors-*` blocks | Tokens | Card blocks, disclosures, kit panel, glossary | All disclosures keyboard-operable; captures |
+| F | Faculty + Leaders + Policymakers | their pages + their CSS blocks | Tokens | Practice cards, mission table, checklist, findings | Table type ≥ 14px; captures |
+| G | Long reads | Understanding, What Matters, Research pages + CSS | Tokens | Reading column, charts, figure captions, tables | Measure 45–90; chart legible on phone; captures |
+| H | Tools | `src/pages/tools/**`, `src/styles/tools.css`, `src/scripts/tools.js` (markup) | Tokens | Table density, form fields, result panels, print | Scorecard readable at 14px+; print to PDF keeps table |
+| I | About / Privacy / Foundation | their pages + CSS | Tokens | Portrait, milestones, fact box, legal text | Captures; no text < 14px |
+| J | QA and close | `artifacts/design/*`, `artifacts/run-all-checks.js`, docs | Feature CSS | Capture set, style audit gate, print pass, a11y pass, dead-CSS deletion | Full suite green; before/after pack for Rick |
+
+### Rules that let ten agents work without collisions
+
+1. **A merges first and freezes `tokens.css`.** After that, only J may edit it.
+2. **One owner per CSS file block.** Page CSS is divided by selector prefix; a stream appends its own block at the end of its file and never edits another block.
+3. **`src/pages/**` is per-stream.** No stream edits another stream's page.
+4. **No new global selectors.** Everything a stream adds is scoped by page class or component class from the catalogue.
+5. **Rebuild and verify before every commit:** `node build.js && node _kit/checks/check-text.js && node _kit/checks/check-layout.js`. Text checks must stay at 100%; a stream that changes wording has failed.
+6. **Attach captures.** Each stream commits its three-width captures into `artifacts/design/<stream>/`.
+7. **Report in the same shape:** what changed, before/after numbers from `style-audit.js`, captures, anything deferred.
+
+### Suggested launch order
+
+```
+A  foundation            (blocking, ~1 session)
+├── B chrome
+├── C home
+├── D choosing + in college
+├── E parents + counselors
+├── F faculty + leaders + policymakers
+├── G long reads
+├── H tools
+└── I about / privacy / foundation
+        └── J QA, print, deletion of dead CSS
+```
+
+---
+
+## 8. Gate for every workstream
+
+| Gate | Command | Pass condition |
+| --- | --- | --- |
+| Copy of record | `node _kit/checks/check-text.js` | "All pages match the page files." |
+| Layout rules | `node _kit/checks/check-layout.js` | "All layout checks pass." |
+| Design rules | `node artifacts/design/style-audit.js` | No rule broken |
+| Suite | `node artifacts/run-all-checks.js` | 0 failed |
+| Captures | `node artifacts/design/capture.js --out artifacts/design/<stream> --tag <stream>` | 3 widths × owned pages, no overflow |
+| Print | Print one long read and the scorecard to PDF | Nothing clipped, table intact |
+
+---
+
+## 9. Decisions needed from Rick
+
+1. **How far from the current palette may we go?** The plan keeps navy/gold and refines the tints. A full brand refresh (warmer paper, deeper green accent) is possible but is a different conversation.
+2. **Photography.** The About page has one portrait and the book cover; the rest is typographic. Do we commission photography, or stay deliberately typographic?
+3. **Typefaces.** Lora + Inter are already self-hosted. Staying with them keeps the site fast and costs nothing; a serif with more contrast (e.g. a display cut) would sharpen the editorial voice.
+4. **Home page promise.** The hero currently asks "What kind of college education lasts a lifetime?" — the plan keeps it and makes it the largest thing on the site. Confirm that is still the right front door.
+
+---
+
+## 10. Pilot results
+
+The first slice of workstream A is in: new tokens in `tokens.css` and a single migration layer, `src/styles/overhaul.css`, loaded last by `build.js`. It sets the seven-step type scale, the reading measure, visible hairlines, one card recipe, one button recipe, table density and the audience-hero rhythm. Nothing in it moves layout or touches markup.
+
+Measured with `node artifacts/design/style-audit.js` (full reports in `artifacts/design/style-audit-before.json` and `-after.json`):
+
+| Page | Distinct sizes | Smallest common text | Reading measure | Radii |
+| --- | --- | --- | --- | --- |
+| Home | 23 → 17 | 10.6px → 13.1px | 38 → 38 ch | 10 → 10 |
+| Choosing | 18 → 14 | 9.3px → 13.4px | 84 → 84 ch | 7 → 6 |
+| In College | 18 → 15 | 12.6px → 13.1px | **143 → 83 ch** | 8 → 7 |
+| Parents | 18 → 14 | 12.0px → 13.1px | **143 → 83 ch** | 7 → 6 |
+| Counselors | 18 → 14 | 12.6px → 13.4px | **116 → 83 ch** | 7 → 6 |
+| Faculty | 18 → 15 | 12.6px → 13.1px | **116 → 83 ch** | 8 → 7 |
+| College Leaders | 18 → 14 | 12.0px → 13.1px | **116 → 83 ch** | 7 → 6 |
+| Policymakers | 18 → 14 | 12.6px → 13.1px | **116 → 83 ch** | 7 → 6 |
+| Understanding | 17 → 13 | 9.3px → 13.1px | 58 → 58 ch | 7 → 5 |
+| What Matters | 17 → 13 | 9.3px → 13.4px | 71 → 71 ch | 6 → 5 |
+| The Research | 19 → 14 | 9.3px → 13.1px | 58 → 58 ch | 7 → 5 |
+| About | 13 → 11 | 12.6px → 13.1px | 94 → 83 ch | 5 → 4 |
+| Privacy | 13 → 11 | 12.6px → 13.4px | 94 → 83 ch | 5 → 4 |
+| Scorecard | 18 → 12 | 11.2px → 13.1px | 81 → 81 ch | 6 → 6 |
+| One-semester plan | 14 → 12 | 12.6px → 13.1px | 86 → 86 ch | 5 → 4 |
+| Course self-audit | 18 → 13 | 12.6px → 13.4px | 86 → 86 ch | 6 → 5 |
+| Leaders checklist | 14 → 12 | 12.6px → 13.4px | 86 → 86 ch | 5 → 4 |
+| Policy brief | 19 → 14 | 12.6px → 13.1px | 86 → 86 ch | 6 → 5 |
+
+Totals: distinct type sizes across the site **311 → 242**; every page now sits above the 13px caption floor; no body text below 16px; nothing wider than 90 characters per line. Contact ratio unchanged and passing (body text 11.6:1).
+
+Captures: `artifacts/design/pilot/` (three widths, seven representative pages, `heights-after.json`), against `artifacts/design/baseline/` for the same pages.
+
+Checks after the pilot: `_kit/checks/check-text.js` **all pages match**, `_kit/checks/check-layout.js` **all layout checks pass**, `artifacts/run-all-checks.js` **0 failed**, `style-audit.js` **passes**, 19 pages × 2 widths with **no console errors and no horizontal overflow**.
+
+Known cosmetic leftovers inside the pilot scope: Home still has 10 radii and 17 sizes because its page sheet sets its own figures and pills; Choosing's hero and reading column are unchanged in structure, which is workstream D's job. These are the first items each stream inherits.

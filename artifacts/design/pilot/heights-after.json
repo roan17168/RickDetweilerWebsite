@@ -1,0 +1,37 @@
+{
+  "index": {
+    "desktop": 4171,
+    "tablet": 5034,
+    "phone": 7805
+  },
+  "choosing-a-college": {
+    "desktop": 7295,
+    "tablet": 7733,
+    "phone": 11473
+  },
+  "in-college": {
+    "desktop": 5020,
+    "tablet": 5997,
+    "phone": 12169
+  },
+  "parents": {
+    "desktop": 7592,
+    "tablet": 7878,
+    "phone": 11149
+  },
+  "counselors": {
+    "desktop": 5284,
+    "tablet": 5631,
+    "phone": 7889
+  },
+  "what-matters": {
+    "desktop": 6059,
+    "tablet": 6898,
+    "phone": 10655
+  },
+  "college-scorecard": {
+    "desktop": 4130,
+    "tablet": 3871,
+    "phone": 6048
+  }
+}

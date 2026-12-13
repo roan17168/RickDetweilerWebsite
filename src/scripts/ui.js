@@ -319,6 +319,88 @@
     else if (mobileQuery.addListener) mobileQuery.addListener(syncMobileDisclosures);
   }
 
+  /* Revision 6 tabs. One component for In College and Faculty: WAI-ARIA tabs
+     on a laptop, stacked sections on a phone, all panels in order without
+     JavaScript. A page script can move a panel to the front and mark it. */
+  var tabGroups = document.querySelectorAll('[data-tabs]');
+  var tabSelectors = new Map();
+
+  Array.prototype.forEach.call(tabGroups, function (group) {
+    var list = group.querySelector('[role="tablist"]');
+    if (!list) return;
+    var tabs = Array.prototype.slice.call(list.querySelectorAll('[role="tab"]'));
+    if (!tabs.length) return;
+    var panels = tabs.map(function (tab) {
+      return document.getElementById(tab.getAttribute('aria-controls'));
+    });
+
+    function select(index, focus) {
+      tabs.forEach(function (tab, i) {
+        var on = i === index;
+        tab.setAttribute('aria-selected', on ? 'true' : 'false');
+        tab.tabIndex = on ? 0 : -1;
+        if (panels[i]) panels[i].hidden = !on;
+      });
+      if (focus && tabs[index]) tabs[index].focus();
+    }
+
+    select(0, false);
+    tabSelectors.set(group, select);
+
+    /* Below 760 pixels the panels stack in order, so every one shows. The site
+       rule [hidden] { display: none !important } means the attribute has to come
+       off, not be overridden in CSS. */
+    var phoneQuery = window.matchMedia('(max-width: 760px)');
+    var syncPhone = function () {
+      if (phoneQuery.matches) {
+        panels.forEach(function (panel) { if (panel) panel.hidden = false; });
+      } else {
+        select(0, false);
+      }
+    };
+    syncPhone();
+    if (phoneQuery.addEventListener) phoneQuery.addEventListener('change', syncPhone);
+    else if (phoneQuery.addListener) phoneQuery.addListener(syncPhone);
+
+    tabs.forEach(function (tab, i) {
+      tab.addEventListener('click', function () { select(i, false); });
+      tab.addEventListener('keydown', function (event) {
+        var next = null;
+        if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = (i + 1) % tabs.length;
+        else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = (i - 1 + tabs.length) % tabs.length;
+        else if (event.key === 'Home') next = 0;
+        else if (event.key === 'End') next = tabs.length - 1;
+        if (next === null) return;
+        event.preventDefault();
+        select(next, true);
+      });
+    });
+  });
+
+  window.WCIRF_UI = window.WCIRF_UI || {};
+
+  /* Move the tab with this key to the front, say it is the reader's next move,
+     and show it. Called by a quiz script after a result. */
+  window.WCIRF_UI.showTab = function (key, mark) {
+    var tab = document.querySelector('[role="tab"][data-tab-key="' + key + '"]');
+    if (!tab || !tab.parentNode) return;
+    var group = tab.closest('[data-tabs]');
+    var list = tab.parentNode;
+    list.insertBefore(tab, list.firstChild);
+    var panel = document.getElementById(tab.getAttribute('aria-controls'));
+    if (panel && panel.parentNode) {
+      var first = panel.parentNode.querySelector('[role="tabpanel"]');
+      if (first) panel.parentNode.insertBefore(panel, first);
+    }
+    if (mark && !tab.querySelector('.tab-next')) {
+      var badge = document.createElement('span');
+      badge.className = 'tab-next';
+      badge.textContent = 'Your next move';
+      tab.appendChild(badge);
+    }
+    if (group && tabSelectors.has(group)) tabSelectors.get(group)(0, false);
+  };
+
   document.querySelectorAll('[data-notes-open]').forEach(function (button) {
     button.addEventListener('click', function (event) {
       event.preventDefault();

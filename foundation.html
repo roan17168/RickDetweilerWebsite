@@ -85,6 +85,43 @@
 
 <section class="foundation-section">
   <div class="container">
+    <span class="section-label">Tabs</span>
+    <h2>One component, five panels</h2>
+    <p class="lede" style="max-width: 48rem;">The component In College and Faculty use for their five moves and five practices: tabs on a laptop, stacked sections on a phone, every panel in order without JavaScript. Arrow keys move between tabs; Home and End go to the first and last.</p>
+    <div class="tabs" data-tabs>
+      <div class="tablist" role="tablist" aria-label="Example moves">
+        <button class="tab" type="button" role="tab" id="tab-one" aria-controls="panel-one" aria-selected="true">Ask a professor</button>
+        <button class="tab" type="button" role="tab" id="tab-two" aria-controls="panel-two" aria-selected="false" tabindex="-1">Explore</button>
+        <button class="tab" type="button" role="tab" id="tab-three" aria-controls="panel-three" aria-selected="false" tabindex="-1">Do the reading</button>
+        <button class="tab" type="button" role="tab" id="tab-four" aria-controls="panel-four" aria-selected="false" tabindex="-1">Join something</button>
+        <button class="tab" type="button" role="tab" id="tab-five" aria-controls="panel-five" aria-selected="false" tabindex="-1">Meet people unlike you</button>
+      </div>
+      <div class="tabpanel" role="tabpanel" id="panel-one" aria-labelledby="tab-one" tabindex="0">
+        <h3>Ask a professor</h3>
+        <p>Go to office hours once before the first paper is due, with a question about the reading.</p>
+      </div>
+      <div class="tabpanel" role="tabpanel" id="panel-two" aria-labelledby="tab-two" tabindex="0">
+        <h3>Explore</h3>
+        <p>Take one class outside your major, in a subject you have no plan to use.</p>
+      </div>
+      <div class="tabpanel" role="tabpanel" id="panel-three" aria-labelledby="tab-three" tabindex="0">
+        <h3>Do the reading</h3>
+        <p>Read one thing with no single right answer, and write down where you disagree.</p>
+      </div>
+      <div class="tabpanel" role="tabpanel" id="panel-four" aria-labelledby="tab-four" tabindex="0">
+        <h3>Join something</h3>
+        <p>Join one group and stay with it long enough to be given something to run.</p>
+      </div>
+      <div class="tabpanel" role="tabpanel" id="panel-five" aria-labelledby="tab-five" tabindex="0">
+        <h3>Meet people unlike you</h3>
+        <p>Have a conversation with someone whose life and views are unlike your own.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="foundation-section">
+  <div class="container">
     <span class="section-label">The idea</span>
     <h2>Editorial, not institutional</h2>
     <p class="lede" style="max-width: 48rem;">The old site explained important research, but the presentation often felt like a policy report. The revision keeps the evidence and gives it the calm, confident look of a serious magazine: a strong reading column, a clear hierarchy, generous space and nothing decoration-only.</p>

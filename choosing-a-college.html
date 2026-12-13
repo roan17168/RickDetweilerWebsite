@@ -112,18 +112,36 @@
 </header>
 
 <main id="main">
-<section class="choosing-hero">
-  <div class="container choosing-hero-grid">
-    <div class="choosing-hero-copy">
+<section class="choosing-hero audience-top">
+  <div class="container">
+    <div class="choosing-hero-copy audience-top-copy">
       <span class="section-label">For Students Choosing a College</span>
       <h1>Rankings can&rsquo;t tell you what college will do for you.</h1>
       <p class="lede">Majors, price, location, dorms. They all matter. None of them tell you who you&rsquo;ll be at 28, or whether you&rsquo;ll love your work, have people who count on you, or feel like your life means something. Start with the life you want, then find the colleges that can help you build it.</p>
-      <div class="choosing-hero-actions">
-        <a class="btn btn-primary" href="#quiz">Take the two-minute quiz</a>
-        <p class="choosing-hero-note">Five questions, plus one optional. Two minutes. No sign-up, no wrong answers.</p>
-      </div>
     </div>
-    <aside class="choosing-prestige-card" aria-labelledby="prestige-title">
+  </div>
+</section>
+
+
+
+<section class="audience-quiz-section" id="quiz" aria-labelledby="quiz-title">
+  <div class="container">
+    <div class="audience-quiz-shell">
+      <div class="quiz-intro">
+        <h2 id="quiz-title">What do you want college to do for you?</h2>
+        <p>Five questions, plus one optional. Two minutes. No sign-up, no wrong answers. You&rsquo;ll get your result, questions to ask colleges (including ones you can ask without visiting) and a scorecard for your list.</p>
+      </div>
+      <div class="audience-quiz" data-quiz-app>
+        <noscript><p>The quiz needs JavaScript. All of the guidance on this page still works without it.</p></noscript>
+      </div>
+      <p class="quiz-skip"><a href="#recommendations">Skip the quiz and see what matters</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="audience-note-section">
+  <div class="container">
+    <aside class="choosing-prestige-card audience-top-panel" aria-labelledby="prestige-title">
       <h2 id="prestige-title">Does a famous name matter?</h2>
       <p>Researchers disagree, and both sides have evidence:</p>
       <ul>
@@ -131,19 +149,6 @@
         <li><strong>For some.</strong> Raj Chetty, David Deming and John Friedman did find that attending an Ivy-Plus college rather than a flagship public university increases a student&rsquo;s chances of reaching the top 1% of earners and of working at a prestigious finance or consulting firm. Ivy-Plus graduates are also overrepresented among Fortune 500 chief executives. However, the great majority of those CEOs, 88.4%, did not attend an Ivy-Plus college, and graduating from an Ivy-Plus college had little effect on average earnings.<sup><a class="source-note" href="#note-2" data-note="note-2" title="See source">2</a></sup> <details class="term"><summary>Ivy-Plus</summary><span>means the eight Ivy League universities plus Stanford, MIT, Duke and the University of Chicago.</span></details></li>
       </ul>
     </aside>
-  </div>
-</section>
-
-<section class="choosing-section choosing-quiz-section" id="quiz" aria-labelledby="quiz-title">
-  <div class="container">
-    <div class="choosing-quiz-shell">
-      <h2 id="quiz-title">What do you want college to do for you?</h2>
-      <p>Five questions, plus one optional. Two minutes. No sign-up, no wrong answers. You&rsquo;ll get your result, questions to ask colleges (including ones you can ask without visiting) and a scorecard for your list.</p>
-      <div class="choosing-quiz" data-quiz-app>
-        <noscript><p>The quiz needs JavaScript. All of the guidance on this page still works without it.</p></noscript>
-      </div>
-      <p class="quiz-skip"><a href="#recommendations">Skip the quiz and go to the recommendations</a></p>
-    </div>
   </div>
 </section>
 
@@ -159,7 +164,7 @@
           <ul>
             <li><strong>Net price calculator:</strong> Every college has one on its website. Put in your family&rsquo;s information and it estimates what you&rsquo;d pay after grants. <details class="term"><summary>net price</summary><span>is the posted price minus grants and scholarships.</span></details> Search for the college&rsquo;s name and &ldquo;net price calculator.&rdquo;</li>
             <li><strong>College Scorecard (collegescorecard.ed.gov):</strong> From the US Department of Education. It shows what families at your income level actually pay at each college, and how many students graduate.</li>
-            <li><strong>FAFSA (studentaid.gov):</strong> The Free Application for Federal Student Aid, the free form that decides federal grants, work-study jobs and loans; most states and colleges use it for their own aid too. <a href="https://studentaid.gov/">What is the FAFSA?</a> <details class="term"><summary>work-study</summary><span>is a part-time campus job paid for partly by federal aid.</span></details></li>
+            <li><strong>FAFSA (studentaid.gov):</strong> The Free Application for Federal Student Aid, the free form that decides federal grants, work-study jobs and loans; most states and colleges use it for their own aid too. <a href="https://studentaid.gov/">What is the FAFSA? at studentaid.gov</a> <details class="term"><summary>work-study</summary><span>is a part-time campus job paid for partly by federal aid.</span></details></li>
           </ul>
         </div>
       </details>
@@ -233,7 +238,6 @@
 
     <section class="choosing-section" aria-labelledby="timeline-title">
       <h2 id="timeline-title">Your college timeline: what to do, and when</h2>
-      <p>A printable version is in the parent checklist.</p>
       <ol>
         <li><strong>Junior year: find your helpers.</strong> Talk with your school counselor, or if you can&rsquo;t get time with one, a teacher, coach or one of the free programs in the &ldquo;First in your family&rdquo; box. Take this site&rsquo;s quiz, and try three net price calculators, including one at a private college you assumed was too expensive.</li>
         <li><strong>Junior and senior years: visit.</strong> Visit several colleges, in person if possible and online if not, to get a feel for the kind of college that fits you. Bring the questions from your quiz result, and ask students when a professor last talked with them outside class.</li>
@@ -318,7 +322,7 @@
     </div>
     <div class="sidebar-card">
       <h3>College Scorecard</h3>
-      <p>Compare your top colleges on what you&rsquo;ll actually experience there.</p>
+      <p>Compare your top colleges on what you&rsquo;ll actually experience there, not what their websites say.</p>
       <p><a href="tools/college-scorecard.html">Open the College Scorecard</a></p>
     </div>
     <div class="sidebar-card">

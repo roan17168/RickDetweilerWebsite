@@ -66,6 +66,8 @@ function split(text) {
   text.split('\n').forEach(function (line) {
     line.split(/(?<=[.?!:])\s+(?=[A-Z"“(])/).forEach(function (s) {
       s = norm(s);
+      // [bracketed] text in the page files marks a field or a sample value, not copy
+      if (/\[[^\]]*\]/.test(s)) return;
       if (s.length >= 25) out.push(s);
     });
   });
@@ -83,7 +85,7 @@ function kitParts(md) {
     t.split('\n').forEach(function (raw) {
       let L = raw.trim();
       if (!L || L.startsWith('# Page file') || L.startsWith('Build this page')) return;
-      if (SKIP.test(L) || QSKIP.test(L)) return;
+      if (SKIP.test(L) || QSKIP.test(L) || /^\*Template for/.test(L)) return;
       if (/^\*[^*].*\*$/.test(L) && (L.match(/\*/g) || []).length === 2 && !/^\*[^*]{1,40}:\*/.test(L)) return;
       if (/^\[Image:|^\[\[IMAGE/.test(L)) return;
       if (L.startsWith('|') && /^[|\-: ]+$/.test(L)) return;

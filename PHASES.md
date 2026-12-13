@@ -486,3 +486,15 @@ When finishing a phase, add or replace its status note with:
 - The next phase and its first concrete action.
 
 That is how “start next phase” stays predictable.
+
+### Revision 6 fix-up applied — 13 December 2026
+
+The Revision 6 AI build kit (`_kit/`) was applied page by page. `_kit/pages/` is now the copy of record: every page's text, headings, form labels and quiz wording come from those files word for word, and `node _kit/checks/check-text.js` reports every page at 100% exact sentences with no missing or extra text.
+
+- All fourteen page groups rebuilt or corrected, plus the five tool pages: scorecard, one-semester plan, course self-audit, eight-practice checklist, policy brief.
+- Shared pieces added for Revision 6: audience intro and quiz bar, in-page contents, the research chart with its "Show as a table" toggle, the result advice block and the findings figure.
+- The scorecard's own fields now carry visible labels, and every tool page keeps Print, Copy text, Download as PDF and Reset.
+- `node artifacts/run-all-checks.js`: 11 checks, 10 pass, 0 fail, 1 skipped (`visual-audit` needs puppeteer-core, which is not installed here; the same ground is covered by `_kit/checks/check-layout.js` and a Playwright pass at 390px and 1280px).
+- The pre-Revision-6 inventories in `artifacts/legacy/` are kept for reference only; they describe content that Revision 6 replaced.
+
+Still open for Rick: the two marked decisions in the About and Privacy page files, the "Detweiler, Detweiler" duplication in the Policymakers source note, and the annual summary PDF, which the page file marks "to be added".

@@ -840,7 +840,8 @@
         '<button type="button" class="scorecard-star" data-scorecard-star="' + experience.key + '" data-scorecard-label="' + escapeHtml(experience.label) + '" aria-pressed="' + (state.stars[experience.key] ? 'true' : 'false') + '" aria-label="' + (state.stars[experience.key] ? 'Unstar ' : 'Star ') + escapeHtml(experience.label) + ' row">' +
         '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.4-5.8-3.1-5.8 3.1 1.1-6.4L2.6 9.4l6.5-.9z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>' +
         '</button>' + (experience.mine
-          ? '<input class="scorecard-own-label" type="text" data-scorecard-own="' + escapeHtml(experience.key) + '" value="' + escapeHtml(state.own[experience.key] || '') + '" placeholder="Write in what matters to you" aria-label="Write in your own row ' + (rowIndex - 4) + '">'
+          ? '<label class="visually-hidden" for="scorecard-own-' + (rowIndex - data.experiences.length + 1) + '">Write in what matters to you</label>' +
+            '<input class="scorecard-own-label" id="scorecard-own-' + (rowIndex - data.experiences.length + 1) + '" type="text" data-scorecard-own="' + escapeHtml(experience.key) + '" value="' + escapeHtml(state.own[experience.key] || '') + '" placeholder="Write in what matters to you" aria-label="Write in your own row ' + (rowIndex - 4) + '">'
           : '<span>' + escapeHtml(experience.label) + '</span>') + '</div>' +
         (experience.mine
           ? ''
@@ -862,11 +863,11 @@
         }).join('') + '</tr>',
       '<tr data-scorecard-row="example"><th scope="row">' + escapeHtml(data.summary[1]) + '</th><td class="scorecard-where"></td>' +
         [1, 2, 3, 4].map(function (college) {
-          return '<td data-scorecard-col="' + college + '"><input type="text" data-scorecard-note="example" data-col="' + college + '" value="' + escapeHtml(state.notes[college - 1].example) + '" aria-label="' + escapeHtml(self.collegeName(college - 1)) + ': best example"></td>';
+          return '<td data-scorecard-col="' + college + '"><label class="visually-hidden" for="scorecard-example-' + college + '">' + escapeHtml(self.collegeName(college - 1)) + ': best example</label><input id="scorecard-example-' + college + '" type="text" data-scorecard-note="example" data-col="' + college + '" value="' + escapeHtml(state.notes[college - 1].example) + '" aria-label="' + escapeHtml(self.collegeName(college - 1)) + ': best example"></td>';
         }).join('') + '</tr>',
       '<tr data-scorecard-row="worry"><th scope="row">' + escapeHtml(data.summary[2]) + '</th><td class="scorecard-where"></td>' +
         [1, 2, 3, 4].map(function (college) {
-          return '<td data-scorecard-col="' + college + '"><input type="text" data-scorecard-note="worry" data-col="' + college + '" value="' + escapeHtml(state.notes[college - 1].worry) + '" aria-label="' + escapeHtml(self.collegeName(college - 1)) + ': what worries me"></td>';
+          return '<td data-scorecard-col="' + college + '"><label class="visually-hidden" for="scorecard-worry-' + college + '">' + escapeHtml(self.collegeName(college - 1)) + ': what worries me</label><input id="scorecard-worry-' + college + '" type="text" data-scorecard-note="worry" data-col="' + college + '" value="' + escapeHtml(state.notes[college - 1].worry) + '" aria-label="' + escapeHtml(self.collegeName(college - 1)) + ': what worries me"></td>';
         }).join('') + '</tr>'
     ].join('');
 

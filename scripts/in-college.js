@@ -177,11 +177,15 @@
     if (!practiceInitialized) return;
     resetPractices();
 
+    /* A return visit or a shared link (#result=...) restores the result without answers,
+       so there are no scores. Keep the default card order in that case. */
+    var savedScores = scores || {};
+
     var data = root.WCIRF_IN_COLLEGE;
     var scoreByCard = {};
     if (data && data.quiz && Array.isArray(data.quiz.questions)) {
       data.quiz.questions.forEach(function (question, index) {
-        scoreByCard[question.card] = typeof scores[index] === 'number' ? scores[index] : 0;
+        scoreByCard[question.card] = typeof savedScores[index] === 'number' ? savedScores[index] : 0;
       });
     }
 
@@ -430,7 +434,7 @@
   Quiz.prototype.showResult = function (forced) {
     var self = this;
     var scored = forced
-      ? { complete: true, result: forced, values: [] }
+      ? { complete: true, result: forced, values: [], scores: [] }
       : scoreQuiz(this.answers, this.data);
     if (!scored.complete || !scored.result) return;
 

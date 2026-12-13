@@ -1,3 +1,15 @@
 
 # Local test scaffolding, never published
 .arena/
+
+# macOS
+.DS_Store
+
+# Local tooling, never published
+node_modules/
+package-lock.json
+baseline-text.txt
+baseline-layout.txt
+
+# Source material kept outside the build
+FixUpDec13:26/

@@ -1,18 +1,29 @@
 # Build phases: What College Is Really For
 
-Last updated: 7 November 2026
-Current phase: **Phase 12 — QA, accessibility, performance, SEO, analytics, deployment** (partial)
-Next: **launch decisions — analytics, domain, OG image and deployment**
+Last updated: 13 December 2026
+Current phase: **Revision 6 fix-up** — see the step-by-step guide shipped with the kit
+Next: **work through the Revision 6 fix-up phases; publish only after Rick reviews**
 
 This file is the handoff between chats. Read it before doing any build work.
+
+## Copy of record
+
+The page files in `_kit/pages/` are now the copy of record for every page's text. They are
+final: copy them word for word, never change a number, and keep nothing from a page that
+they do not have. `What_College_Is_Really_For_Revised_Site_Text_2026-10-12_2.docx` and
+`Website_Layout_Review_Revision6.docx` are retired and have been removed from the
+repository; they are no longer sources for any page.
+
+`_kit/01_PROJECT_BRIEF.md` and `_kit/02_SHARED_ELEMENTS.md` carry the rules; the two
+scripts in `_kit/checks/` decide whether a page is right.
 
 ## How to continue
 
 When the user says **“start next phase”**:
 
-1. Read this file, `README.md`, and the current files in `src/`.
+1. Read this file, `README.md`, `_kit/01_PROJECT_BRIEF.md` and the current files in `src/`.
 2. Find the first phase whose status is **NEXT** or **IN PROGRESS**. Do not skip a blocked phase without saying so.
-3. Read that phase’s exact source paragraphs in `What_College_Is_Really_For_Revised_Site_Text_2026-10-12_2.docx` (ranges below) and the relevant tables. The extracted plain-text copy is reproducible from the docx; do not treat an old chat summary as copy.
+3. Take the page's text from its page file in `_kit/pages/` — never from the retired Word documents, from an `artifacts/*-source.txt` extract, or from the current page.
 4. Build the page in `src/pages/`, add any shared components to `src/styles/` and `src/scripts/`, and add the page to `build.js`.
 5. Run `node build.js`. Check the page at the repository root at phone and desktop widths, plus keyboard behaviour for menus, notes and forms.
 6. Update the status in this file and report exactly what was built, what was checked, and what remains.

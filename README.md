@@ -24,6 +24,24 @@ hosted.
 
 The site is built in `src/` and assembled into the repository root. GitHub Pages serves the root, so `node build.js` plus a push publishes it.
 
+### Copy of record
+
+The text of every page comes from the Revision 6 page files in `_kit/pages/`. They are final:
+copy them word for word, never change a number, and keep nothing from a page that they do
+not have. The older Word documents (`What_College_Is_Really_For_Revised_Site_Text_2026-10-12_2.docx`,
+`Website_Layout_Review_Revision6.docx`) are retired and have been removed from the repository.
+
+The rules are in `_kit/01_PROJECT_BRIEF.md` and `_kit/02_SHARED_ELEMENTS.md`. Two checks say
+whether a page is right:
+
+```sh
+node _kit/checks/check-text.js            # every page, text and quiz data
+node _kit/checks/check-layout.js         # every audience page, in a browser
+```
+
+The layout check needs Playwright once (`npm install --no-save playwright && npx playwright install chromium`)
+and a local server (`python3 -m http.server 8000`). `_kit/` is removed before launch.
+
 ```sh
 node build.js
 python3 -m http.server 8000

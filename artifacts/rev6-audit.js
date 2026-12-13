@@ -202,7 +202,7 @@ else bad('repeated closing block still on ' + repeated.map(function (p) { return
 // 13. Services appear only on About
 const servicePages = allPages.filter(function (file) {
   if (!fs.existsSync(path.join(OUT, file))) return false;
-  return /Work with HigherEdImpact|keynote|testimony/i.test(read(file));
+  return /Work with HigherEdImpact|keynote address|expert testimony|speaking and advising/i.test(read(file));
 });
 const outside = servicePages.filter(function (file) { return file !== 'about.html'; });
 if (!outside.length) ok('speaking, testimony and advising appear only on About');

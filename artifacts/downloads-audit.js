@@ -12,7 +12,7 @@ const ROOT = path.join(__dirname, '..');
 const OUT = path.join(ROOT, '');
 
 const expected = [
-  { file: 'parent-checklist.pdf', pages: ['parents.html', 'counselors.html'] },
+  { file: 'parent-checklist.pdf', pages: ['parents.html'] },
   { file: 'faculty-workshop-kit.pdf', pages: ['faculty.html'] },
   { file: 'deans-briefing.pdf', pages: ['college-leaders.html'] },
   { file: 'state-brief.pdf', pages: ['policymakers.html'] },

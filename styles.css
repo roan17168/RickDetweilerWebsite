@@ -1996,6 +1996,12 @@ html:not(.js) .tabpanel[hidden] {
   font-size: 0.95rem;
 }
 
+.research-bar.w-66 .research-bar-fill { width: 66%; }
+.research-bar.w-72 .research-bar-fill { width: 72%; }
+.research-bar.w-75 .research-bar-fill { width: 75%; }
+.research-bar.w-90 .research-bar-fill { width: 90%; }
+.research-bar.w-94 .research-bar-fill { width: 94%; }
+
 .research-chart-source {
   margin-top: var(--s-3);
   font-size: 0.85rem;

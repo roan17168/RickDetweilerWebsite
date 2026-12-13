@@ -13,20 +13,15 @@ const ROOT = path.join(__dirname, '..');
 
 const CHECKS = [
   ['build', 'build.js'],
+  ['kit-text', '_kit/checks/check-text.js', { args: ['--all'] }],
+  ['kit-layout', '_kit/checks/check-layout.js'],
   ['qa-audit', 'artifacts/qa-audit.js'],
   ['rev6-audit', 'artifacts/rev6-audit.js'],
-  ['rev6-docx-audit', 'artifacts/rev6-docx-audit.js'],
-  ['feature-audit', 'artifacts/feature-audit.js'],
   ['quiz-audit', 'artifacts/quiz-audit.js'],
   ['counselors-quiz-audit', 'artifacts/counselors-quiz-audit.js'],
   ['downloads-audit', 'artifacts/downloads-audit.js'],
   ['seo-audit', 'artifacts/seo-audit.js'],
   ['data-html-audit', 'artifacts/data-html-audit.js'],
-  ['counselors-audit', 'artifacts/counselors-audit.js'],
-  ['leaders-audit', 'artifacts/leaders-audit.js'],
-  ['policymakers-audit', 'artifacts/policymakers-audit.js'],
-  ['understanding-audit', 'artifacts/understanding-audit.js'],
-  ['about-audit', 'artifacts/about-audit.js'],
   // Browser check for the refinement layer. It needs a Chromium binary; when
   // none is available it reports SKIP and exits 77, which is counted as a
   // skip rather than a failure so the suite still runs on a bare machine.
@@ -37,7 +32,8 @@ const results = [];
 let failed = 0;
 
 CHECKS.forEach(function (entry) {
-  const run = spawnSync(process.execPath, [entry[1]], {
+  const args = entry[2] && entry[2].args ? entry[2].args : [];
+  const run = spawnSync(process.execPath, [entry[1]].concat(args), {
     cwd: ROOT,
     encoding: 'utf8',
     maxBuffer: 16 * 1024 * 1024

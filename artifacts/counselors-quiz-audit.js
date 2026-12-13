@@ -67,7 +67,7 @@ if (!quiz.optional || quiz.optional.options.length !== 4) problems.push('expecte
 if (quiz.advice.length !== 4) problems.push('expected four situation-advice blocks');
 
 quiz.results.forEach(function (result) {
-  ['heading', 'lead', 'research', 'questions', 'tryThis', 'kit'].forEach(function (field) {
+  ['heading', 'lead', 'finding', 'ask', 'try', 'kit', 'support'].forEach(function (field) {
     if (!result[field] || (Array.isArray(result[field]) && !result[field].length)) {
       problems.push(result.key + ' is missing ' + field);
     }

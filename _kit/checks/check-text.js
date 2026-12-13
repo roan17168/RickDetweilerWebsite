@@ -81,6 +81,17 @@ function kitParts(md) {
   const parts = md.split('\n---\n');
   const terms = [];
   function proc(t) {
+    // [bracketed] spans mark a field or a sample value, not copy; collect the
+    // terms first, then drop them.
+    t = t.split('\n').filter(function (line) {
+      const L = line.trim();
+      return !(/^\[(?!Link:|Button:|Card:)/.test(L) && L.lastIndexOf(']') === L.length - 1);
+    }).join('\n');
+    const termsFound = [];
+    t.replace(/\[Term: (.*?)\]/g, function (m, inner) { termsFound.push(norm(inner.replace(/\*/g, ''))); return m; });
+    let prev;
+    do { prev = t; t = t.replace(/\[(?!Link:|Button:|Card:)[^\[\]]*\](?!\()/gs, ''); } while (t !== prev);
+    terms.push.apply(terms, termsFound);
     const lines = [];
     t.split('\n').forEach(function (raw) {
       let L = raw.trim();
@@ -108,6 +119,7 @@ function kitParts(md) {
         .replace(/\*\*/g, '').replace(/\*/g, '')
         .replace(/^(?:[-*>]\s+|\d+[.)]\s+|\|\s*)/, '')
         .replace('End of pull-out.', '');
+      if (/^\*Field:/.test(raw.trim())) L = L.replace(/\*Field:\*/g, '').replace(/ · /g, '\n');
       L.split('|').forEach(function (cell) { lines.push(cell); });
     });
     return split(lines.join('\n'));
@@ -132,12 +144,12 @@ function siteText(page, datas) {
     .replace(/<sup[\s\S]*?<\/sup>/gi, '')
     .replace(/<\/?(p|li|h[1-6]|td|th|div|summary|br|dd|dt|figcaption|blockquote|section|aside|tr|caption|legend|label|span)\b[^>]*>/gi, '\n')
     .replace(/<[^>]+>/g, '');
-  let text = unescape(html);
+  let text = unescape(html).replace(/\[[^\]]*\]/g, ' ');
   datas.forEach(function (d) {
     const file = path.join(ROOT, 'src', 'data', d + '.json');
     if (!fs.existsSync(file)) return;
     (function walk(o) {
-      if (typeof o === 'string') text += '\n' + o.replace(/<[^>]+>/g, ' ');
+      if (typeof o === 'string') text += '\n' + o.replace(/<sup[\s\S]*?<\/sup>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\[[^\]]*\]/g, ' ');
       else if (Array.isArray(o)) o.forEach(walk);
       else if (o && typeof o === 'object') Object.keys(o).forEach(function (k) { if (k !== 'scorecard' && k !== 'planCards') walk(o[k]); });
     })(JSON.parse(fs.readFileSync(file, 'utf8')));

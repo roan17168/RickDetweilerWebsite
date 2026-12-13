@@ -89,22 +89,22 @@ function kitParts(md) {
       if (L.startsWith('|') && /^[|\-: ]+$/.test(L)) return;
       (L.match(/\[Term: (.*?)\]/g) || []).forEach(function (m) { terms.push(norm(m.slice(7, -1).replace(/\*/g, ''))); });
       L = L.replace(/\[Term: .*?\]/g, '')
-        .replace(/\[adds advice:[^\]]*\]/g, '')
+        .replace(/\[(?:not scored;\s*)?adds advice:[^\]]*\]/g, '')
         .replace(/^\*(Shown with every question|Small link|Sidebar):\* ?/, '')
         .replace(/ · |, (?=[A-Z])/g, function (m) { return /^\*?Sidebar/.test(raw.trim()) ? '\n' : m; })
         .replace(/^Where to go next: /, '')
         .replace(/^\*[^*]{1,40}:\* ?/, '')
         .replace(/^### (Question \d+|Optional question|Tie-breaker[^:]*): /, '')
         .replace(/^\*Intro[^:]*:\* (.*?) — /, '$1\n')
-        .replace(/\[(Button|Link): ([^\]]*)\]/g, '\n$2\n')
+        .replace(/\[(Button|Link|Card): ([^\]]*)\]/g, '\n$2\n')
         .replace(/\*\([^)]*\)\*/g, '')
         .replace(/^#+ (Pull-out \(collapsed\): )?/, '')
         .replace(/^\*(Always visible|Intro[^:]*|Your next step|The numbers \(collapsed\)|Other research agrees \(collapsed\)|Try this one thing|Situation advice|If you can't visit)[^:]*:\* ?/, '')
-        .replace(/\[(Button|Link): ([^\]]*)\]/g, '$2')
+        .replace(/\[(Button|Link|Card): ([^\]]*)\]/g, '$2')
         .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
         .replace(/\[[A-Z][A-Za-z0-9 ,'&-]+\]/g, '')
         .replace(/\*\*/g, '').replace(/\*/g, '')
-        .replace(/^[-\d.>|]+\s*/, '')
+        .replace(/^(?:[-*>]\s+|\d+[.)]\s+|\|\s*)/, '')
         .replace('End of pull-out.', '');
       L.split('|').forEach(function (cell) { lines.push(cell); });
     });

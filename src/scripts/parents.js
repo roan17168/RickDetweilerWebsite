@@ -143,24 +143,34 @@
   function panelHtml(data, panelKey) {
     var panel = data.quiz.panels[panelKey];
     if (!panel) return '';
+    var body = Array.isArray(panel.body) ? panel.body : [panel.body];
     return '<div class="result-panel">' +
       '<h4>' + escapeHtml(panel.title) + '</h4>' +
-      '<p>' + escapeHtml(panel.body) + '</p>' +
+      body.map(function (line) {
+        return '<p>' + escapeHtml(String(line).replace(/^-\s*/, '')) + '</p>';
+      }).join('') +
       '</div>';
   }
 
+  function paras(items) {
+    return (items || []).map(function (text) { return '<p>' + escapeHtml(text) + '</p>'; }).join('');
+  }
+
   function resultHtml(result) {
-    var html = '<article class="choosing-result parents-result">';
+    var html = '<article class="choosing-result parents-result result-card">';
+    html += '<p class="result-kicker">Your result</p>';
     html += '<h3 class="result-profile" tabindex="-1">' + escapeHtml(result.heading) + '</h3>';
     html += '<p class="result-description">' + escapeHtml(result.lead) + '</p>';
-    html += '<div class="result-research"><h4>What the research says to you.</h4><p>' + escapeHtml(result.research) + '</p>';
-    if (result.researchNote) html += '<p>' + escapeHtml(result.researchNote) + '</p>';
-    html += '</div>';
-    html += '<p class="result-measured"><strong>How this was measured:</strong> ' + escapeHtml(result.measured) + '</p>';
-    html += '<h4>Ask the college</h4>' + list(result.ask);
-    html += '<h4>Questions to leave with your child</h4>' + list(result.child);
-    html += '<details class="pullout result-reference"><summary>Other research agrees.</summary><div class="pullout-body"><p>' + escapeHtml(result.other) + '</p></div></details>';
-    html += '<div class="result-try"><strong>Try this one thing.</strong><p>' + escapeHtml(result.try) + '</p></div>';
+    if (result.finding && result.finding.length) html += '<h4>What graduates told us</h4>' + paras(result.finding);
+    if (result.numbers && result.numbers.length) {
+      html += '<details class="pullout"><summary>The numbers</summary><div class="pullout-body">' + paras(result.numbers) + '</div></details>';
+    }
+    html += '<h4>Questions to ask</h4>' + list(result.ask);
+    if (result.find && result.find.length) html += '<h4>Find out on your own</h4>' + list(result.find);
+    if (result.try) html += '<div class="result-try"><p><strong>Try this one thing:</strong> ' + escapeHtml(result.try) + '</p></div>';
+    if (result.support && result.support.length) {
+      html += '<details class="pullout"><summary>Other research agrees</summary><div class="pullout-body">' + paras(result.support) + '</div></details>';
+    }
     html += '</article>';
     return html;
   }
@@ -340,7 +350,8 @@
 
     this.optionalSelections.forEach(function (selection) {
       var option = self.data.quiz.optional.options[selection];
-      if (option && option.panel && keys.indexOf(option.panel) === -1) keys.push(option.panel);
+      var key = option && (option.advice || option.panel);
+      if (key && keys.indexOf(key) === -1) keys.push(key);
     });
 
     return keys.map(function (key) {
@@ -359,14 +370,17 @@
     this.phase = 'results';
     writeStored(scored.result.join('|'));
 
+    var sidebar = document.querySelector('[data-sidebar-result]');
+    if (sidebar && results[0]) {
+      sidebar.innerHTML = '<h3>Your result</h3><p><a href="#quiz">' + escapeHtml(results[0].heading) + '</a></p>';
+    }
+
     var panels = this.panelsHtml();
     var tieNote = results.length > 1 ?
       '<p class="quiz-tie-note">Your answers split evenly. Both results are below.</p>' : '';
 
     var copyText = results.map(function (result) {
-      return result.heading + '\n\nAsk the college:\n' + result.ask.map(function (question) {
-        return '- ' + question;
-      }).join('\n') + '\n\nQuestions to leave with your child:\n' + result.child.map(function (question) {
+      return result.heading + '\n\nQuestions to ask:\n' + result.ask.map(function (question) {
         return '- ' + question;
       }).join('\n');
     }).join('\n\n');
@@ -377,17 +391,16 @@
       tieNote +
       (panels ? '<div class="result-panels">' + panels + '</div>' : '') +
       '<div class="result-stack">' + results.map(resultHtml).join('') + '</div>' +
+      (window.WCIRF_UI && window.WCIRF_UI.readingNote ? window.WCIRF_UI.readingNote() : '') +
       HONESTY +
       '<div class="result-copy-source" hidden>' + escapeHtml(copyText) + '</div>' +
       '<div class="result-tools">' +
+      '<a class="btn btn-primary" href="#recommendations">See the recommendations</a>' +
       '<button class="btn btn-outline" type="button" data-result-copy>Copy my questions</button>' +
       '<button class="btn btn-outline" type="button" data-result-email>Email this to me</button>' +
       '<button class="btn btn-outline" type="button" data-result-share data-result-share-key="wcirf_parents_result_v1">Share my result</button>' +
+      '<button class="quiz-retake-link" type="button" data-parents-retake>Retake the quiz</button>' +
       '<span class="result-tool-status" role="status" aria-live="polite"></span>' +
-      '</div>' +
-      '<div class="quiz-actions">' +
-      '<button class="btn btn-outline" type="button" data-parents-retake>Take the quiz again</button>' +
-      '<a class="btn btn-primary" href="tools/college-scorecard.html">Open the scorecard</a>' +
       '</div></div>';
 
     this.app.querySelector('[data-parents-retake]').addEventListener('click', function () {

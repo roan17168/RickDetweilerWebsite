@@ -108,7 +108,7 @@ console.log('ok  In College: ' + collegePaths + ' answer paths and no-default');
 // Required result fields.
 [
   ['Choosing', choosing.quiz.results, ['profile', 'lead', 'finding', 'numbers', 'ask', 'find', 'cant', 'try', 'list', 'support', 'closing']],
-  ['Parents', data.parents.quiz.results, ['heading', 'lead', 'research', 'ask', 'child', 'other', 'try']],
+  ['Parents', data.parents.quiz.results, ['heading', 'lead', 'finding', 'ask', 'try']],
   ['In College', data.inCollege.quiz.results, ['heading', 'lead', 'ask', 'try']],
   ['Faculty', data.faculty.quiz.results, ['heading', 'lead', 'questions', 'term']],
   ['College Leaders', data.leaders.quiz.results, ['heading', 'lead', 'research', 'questions', 'action']],

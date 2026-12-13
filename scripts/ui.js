@@ -410,6 +410,25 @@
     if (group && tabSelectors.has(group)) tabSelectors.get(group)(0, false);
   };
 
+  /* The chart's numbers as a table, opened from the "Show as a table" link. */
+  document.querySelectorAll('[data-chart-table]').forEach(function (link) {
+    var table = document.getElementById('chart-table');
+    if (!table) return;
+    table.hidden = true;
+    link.setAttribute('aria-expanded', 'false');
+    link.addEventListener('click', function (event) {
+      event.preventDefault();
+      var opening = table.hidden;
+      table.hidden = !opening;
+      link.setAttribute('aria-expanded', String(opening));
+      link.textContent = opening ? 'Hide the table' : 'Show as a table';
+      if (opening) {
+        var heading = table.querySelector('caption');
+        if (heading) heading.focus();
+      }
+    });
+  });
+
   document.querySelectorAll('[data-notes-open]').forEach(function (button) {
     button.addEventListener('click', function (event) {
       event.preventDefault();

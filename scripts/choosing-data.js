@@ -1,7 +1,7 @@
 window.WCIRF_CHOOSING = {
   "quiz": {
     "id": "choosing",
-    "intro": "Five questions, plus one optional. Two minutes. No sign-up, no wrong answers. You’ll get your result, questions to ask colleges (including ones you can ask without visiting) and a scorecard for your list.",
+    "intro": "Five questions, plus one optional. Two minutes. There are no wrong answers, and you do not pick your own result. It comes from your answers.",
     "honesty": "Pick the answer that is true for you, even if it is not the one you think you should pick.",
     "skip": "Skip the quiz and go to the recommendations",
     "questions": [
@@ -240,16 +240,13 @@ window.WCIRF_CHOOSING = {
         "try": "On your next visit or virtual session, ask one student: “What is something students here decided that actually changed?” The pause before the answer tells you a lot.",
         "list": [
           {
-            "scope": "Large university",
             "text": "look for honors colleges, residential learning communities and first-year leadership programs, where students run things early."
           },
           {
-            "scope": "Small college",
             "text": "ask how many student organizations have a faculty adviser who meets with them, and whether first-year students sit on college committees."
           },
           {
-            "scope": "Community college or starting close to home",
-            "text": "student government, Phi Theta Kappa (the community college honor society) and campus jobs are leadership seats with few competitors."
+            "text": "For community college: student government, Phi Theta Kappa (the community college honor society) and campus jobs are leadership seats with few competitors."
           }
         ],
         "support": "Alexander Astin’s study of about 25,000 students at 309 institutions found the peer group to be the single most powerful influence on how students develop, with student-faculty interaction next.<sup><a class=\"source-note\" href=\"#note-8\" data-note=\"note-8\" title=\"See source\">8</a></sup>",
@@ -282,16 +279,13 @@ window.WCIRF_CHOOSING = {
         "try": "Ask an admissions officer: “Name one thing students here did in this town last year that the town noticed.” Specific answers are a good sign.",
         "list": [
           {
-            "scope": "Large university",
             "text": "look for a center for civic engagement or community-based learning, and whether its courses count toward your degree."
           },
           {
-            "scope": "Small college",
             "text": "ask whether service is built into courses or only into clubs."
           },
           {
-            "scope": "Community college or starting close to home",
-            "text": "you are already in the community; ask about service-learning courses and paid community internships."
+            "text": "For community college: you are already in the community; ask about service-learning courses and paid community internships."
           }
         ],
         "support": "George Kuh found that service learning and other high-impact practices were tied to better grades and to students returning for a second year, with the largest benefits for underrepresented and low-income students.<sup><a class=\"source-note\" href=\"#note-9\" data-note=\"note-9\" title=\"See source\">9</a></sup>",
@@ -332,8 +326,7 @@ window.WCIRF_CHOOSING = {
             "text": "Ask how many electives remain after the major and general education."
           },
           {
-            "scope": "For community college",
-            "text": "choose general education courses that transfer, and pick the sections with the most discussion and writing."
+            "text": "For community college: choose general education courses that transfer, and pick the sections with the most discussion and writing."
           }
         ],
         "support": "Ernest Pascarella and Patrick Terenzini, reviewing decades of research, concluded that what students do in college matters far more than which college they attend.<sup><a class=\"source-note\" href=\"#note-10\" data-note=\"note-10\" title=\"See source\">10</a></sup>",
@@ -374,8 +367,7 @@ window.WCIRF_CHOOSING = {
             "text": "Ask whether performances and studios are open to students outside the major."
           },
           {
-            "scope": "For community college",
-            "text": "look at the arts and language courses that transfer, and at your city’s museums and venues, which often have student prices."
+            "text": "For community college: look at the arts and language courses that transfer, and at your city’s museums and venues, which often have student prices."
           }
         ],
         "support": "Richard Light’s interviews with Harvard undergraduates found that students who did best got to know faculty, worked in groups, wrote a lot, and learned from peers unlike themselves outside class.<sup><a class=\"source-note\" href=\"#note-11\" data-note=\"note-11\" title=\"See source\">11</a></sup>",
@@ -416,8 +408,7 @@ window.WCIRF_CHOOSING = {
             "text": "Ask which required courses deal with ethical and philosophical questions, and how they are taught."
           },
           {
-            "scope": "For community college",
-            "text": "philosophy, ethics and literature courses are often small discussion classes; ask which ones transfer."
+            "text": "For community college: philosophy, ethics and literature courses are often small discussion classes; ask which ones transfer."
           }
         ],
         "support": "Gallup and Purdue found that graduates who had a professor who cared about them as a person, made them excited about learning and encouraged their hopes were more than twice as likely to be engaged at work and thriving in their lives.<sup><a class=\"source-note\" href=\"#note-12\" data-note=\"note-12\" title=\"See source\">12</a></sup>",
@@ -458,8 +449,7 @@ window.WCIRF_CHOOSING = {
             "text": "Ask how alumni networks help graduates find internships and first jobs, and for examples from the last two years."
           },
           {
-            "scope": "For community college",
-            "text": "ask about transfer agreements with four-year colleges and the earnings of students who transferred and finished."
+            "text": "For community college: ask about transfer agreements with four-year colleges and the earnings of students who transferred and finished."
           }
         ],
         "support": "Stacy Dale and Alan Krueger tracked earnings for more than 20 years and found that, for most students, the effect of attending a more selective college fell close to zero once students’ own abilities and ambitions were accounted for; it remained for Black and Hispanic students and for students whose parents had less education.<sup><a class=\"source-note\" href=\"#note-1\" data-note=\"note-1\" title=\"See source\">1</a></sup>",
@@ -498,7 +488,8 @@ window.WCIRF_CHOOSING = {
           "The study found that what students <em>did</em> in college mattered more than which college they attended. The five experiences on this site are available at every kind of institution. At larger or less personal places you may have to seek them out, through honors programs, office hours and campus involvement, but they are there. At smaller colleges, and especially liberal arts colleges, they are a normal part of almost everyone’s experience; you would have to make an effort to avoid them."
         ]
       }
-    }
+    },
+    "introTitle": "What do you want college to do for you?"
   },
   "scorecard": {
     "dealbreakers": [

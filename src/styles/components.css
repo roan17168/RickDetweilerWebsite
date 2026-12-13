@@ -1196,3 +1196,10 @@ html:not(.js) .tabpanel[hidden] {
 .audience-note-section .audience-top-panel {
   max-width: 46rem;
 }
+
+.quiz-intro-line {
+  margin: 0 0 var(--s-3);
+  color: var(--ink);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}

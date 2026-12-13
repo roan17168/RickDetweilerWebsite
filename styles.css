@@ -1906,6 +1906,13 @@ html:not(.js) .tabpanel[hidden] {
   max-width: 46rem;
 }
 
+.quiz-intro-line {
+  margin: 0 0 var(--s-3);
+  color: var(--ink);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
 /* Foundation preview */
 .foundation-hero {
   padding: clamp(2.5rem, 6vw, 5rem) 0 var(--s-8);

@@ -217,7 +217,8 @@
   function scopedList(items) {
     return '<ul class="quiz-list">' + items.map(function (item) {
       var scope = item.scope ? '<strong>' + escapeHtml(item.scope + ':') + '</strong> ' : '';
-      return '<li>' + scope + escapeHtml(item.text) + '</li>';
+      var text = escapeHtml(item.text).replace(/^(For community college:)/, '<strong>$1</strong>');
+      return '<li>' + scope + text + '</li>';
     }).join('') + '</ul>';
   }
 

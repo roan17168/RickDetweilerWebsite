@@ -131,36 +131,51 @@
     }).join('') + '</ul>';
   }
 
+  function marked(text) {
+    return escapeHtml(text).replace(/\[(\d+)\]/g, function (m, number) {
+      return '<sup><a class="source-note" href="#note-' + number + '" data-note="note-' + number + '" title="See source">' + number + '</a></sup>';
+    });
+  }
+
+  function paras(items) {
+    return (items || []).map(function (text) { return '<p>' + marked(text) + '</p>'; }).join('');
+  }
+
   function resultHtml(result, advice, data) {
-    var copyText = result.heading + '\n\nQuestions to use with students:\n' + result.questions.map(function (question) {
+    var copyText = result.heading + '\n\nQuestions to use with students:\n' + (result.ask || []).map(function (question) {
       return '- ' + question;
     }).join('\n');
-    var html = '<div class="counselors-result">';
-    html += '<p class="quiz-step">Your result</p>';
-    html += '<h3 class="result-profile" tabindex="-1">' + result.heading + '</h3>';
-    html += '<p class="result-description">' + result.lead + '</p>';
-    html += '<h4>What graduates&rsquo; lives tell us</h4>';
-    html += '<p>' + result.research + noteMark(result.researchNote) + '</p>';
-    if (result.researchAfter) {
-      html += '<p>' + result.researchAfter + noteMark(result.researchAfterNote) + '</p>';
+    var readNote = window.WCIRF_UI && window.WCIRF_UI.readingNote ? window.WCIRF_UI.readingNote() : '';
+    var html = '<div class="counselors-result result-card">';
+    html += '<p class="result-kicker">Your result</p>';
+    html += '<h3 class="result-profile" tabindex="-1">' + marked(result.heading) + '</h3>';
+    html += '<p class="result-description">' + marked(result.lead) + '</p>';
+    if (result.finding && result.finding.length) {
+      html += '<h4>What graduates&rsquo; lives tell us</h4>' + paras(result.finding);
     }
-    if (result.researchLast) {
-      html += '<p>' + result.researchLast + '</p>';
+    html += '<h4>Questions to use with students</h4>' + list(result.ask);
+    if (result.try) {
+      html += '<div class="result-try"><strong>Try this one thing.</strong><p>' + marked(result.try) + '</p></div>';
     }
-    if (result.seeAll) {
-      html += '<p><a href="what-matters.html">See all the findings: What Matters in College</a>' + (result.afterSeeAll ? ' ' + escapeHtml(result.afterSeeAll) : '') + '</p>';
+    if (result.terms && result.terms.length) {
+      html += result.terms.map(function (term) {
+        return '<p class="term-note">' + marked(term.replace(/\(\*(.*?)\*\)/g, '($1)').replace(/\*/g, '')) + '</p>';
+      }).join('');
     }
-    html += '<h4>Questions to use with students</h4>' + list(result.questions);
-    html += '<div class="result-try"><strong>Try this one thing.</strong><p>' + result.tryThis + (result.term ? ' <span class="term-note">[Term: ' + escapeHtml(result.term.definition) + ']</span>' : '') + '</p></div>';
-    html += '<p class="counselors-result-kit"><strong>In the counselor kit:</strong> ' + result.kit + '</p>';
-    if (result.deepDive) {
-      html += '<details class="counselors-deep"><summary>The research behind this</summary><p>' + result.deepDive + noteMark(result.deepDiveNote) + '</p></details>';
+    if (result.kit) {
+      html += '<p class="counselors-result-kit"><strong>In the counselor kit:</strong> ' + marked(result.kit) + '</p>';
+    }
+    if (result.support && result.support.length) {
+      html += '<details class="counselors-deep"><summary>The research behind this</summary>' + paras(result.support) + '</details>';
     }
     if (advice && advice.length) {
-      advice.forEach(function (item) {
-        html += '<div class="counselors-advice"><h4>' + item.heading + '</h4><p>' + item.text + noteMark(item.note) + '</p></div>';
+      advice.forEach(function (panel) {
+        var body = Array.isArray(panel.body) ? panel.body : [panel.body];
+        html += '<div class="counselors-advice"><h4>' + escapeHtml(panel.title) + '</h4>' +
+          body.map(function (line) { return '<p>' + marked(String(line).replace(/^[-*]\s*/, '')) + '</p>'; }).join('') + '</div>';
       });
     }
+    html += readNote;
     html += HONESTY;
     html += '<div class="result-copy-source" hidden>' + escapeHtml(copyText) + '</div>';
     html += '<div class="result-tools">' +
@@ -391,9 +406,8 @@
 
   Quiz.prototype.adviceFor = function (data) {
     var self = this;
-    return (data.quiz.advice || []).filter(function (item) {
-      return self.optionalSelections.indexOf(item.key) !== -1;
-    });
+    var panels = data.quiz.panels || {};
+    return self.optionalSelections.map(function (key) { return panels[key]; }).filter(Boolean);
   };
 
   Quiz.prototype.showResults = function (result) {
@@ -425,6 +439,13 @@
           // The result still shows for this view.
         }
       });
+    }
+
+    var card = document.querySelector('[data-sidebar-result]');
+    if (card) {
+      card.innerHTML = '<h3>Your result</h3>' +
+        '<p class="sidebar-result-name">' + escapeHtml(result.heading) + '</p>' +
+        '<p><a href="#quiz">See your result</a> &middot; <a href="#study">Recommendations</a></p>';
     }
 
     writeStored(RESULT_STORAGE, JSON.stringify({

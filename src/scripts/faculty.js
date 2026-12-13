@@ -103,30 +103,53 @@
     }).join('') + '</ul>';
   }
 
-  function resultHtml(result) {
-    var copyText = result.heading + '\n\nEssential questions:\n' + result.questions.map(function (question) {
+  function paras(items) {
+    return (items || []).map(function (text) { return '<p>' + escapeHtml(text) + '</p>'; }).join('');
+  }
+
+  function adviceHtml(data, titles) {
+    if (!titles || !titles.length || !data.quiz.panels) return '';
+    return titles.map(function (title) {
+      var panel = data.quiz.panels[title];
+      if (!panel) return '';
+      var body = Array.isArray(panel.body) ? panel.body : [panel.body];
+      return '<div class="result-advice"><h4>' + escapeHtml(panel.title || title) + '</h4>' +
+        body.map(function (line) {
+          return '<p>' + escapeHtml(String(line).replace(/^-\s*/, '')) + '</p>';
+        }).join('') + '</div>';
+    }).join('');
+  }
+
+  function resultHtml(result, data, contexts) {
+    var copyText = result.heading + '\n\nAsk these out loud:\n' + (result.ask || []).map(function (question) {
       return '- ' + question;
     }).join('\n');
-    var html = '<div class="faculty-result">';
-    html += '<p class="quiz-step">Your result</p>';
+    var readNote = window.WCIRF_UI && window.WCIRF_UI.readingNote ? window.WCIRF_UI.readingNote() : '';
+    var html = '<div class="faculty-result result-card">';
+    html += '<p class="result-kicker">Your result</p>';
     html += '<h3 class="result-profile" tabindex="-1">' + escapeHtml(result.heading) + '</h3>';
     html += '<p class="result-description">' + escapeHtml(result.lead) + '</p>';
-    html += '<h4>Essential questions</h4>' + list(result.questions);
-    html += '<div class="result-try"><strong>This term.</strong><p>' + escapeHtml(result.term) + '</p></div>';
-    if (result.case) {
-      html += '<div class="result-case"><strong>Making the case.</strong> ' + escapeHtml(result.case) + '</div>';
+    if (result.finding && result.finding.length) html += '<h4>What the research found</h4>' + paras(result.finding);
+    if (result.numbers && result.numbers.length) {
+      html += '<details class="pullout"><summary>The numbers</summary><div class="pullout-body">' + paras(result.numbers) + '</div></details>';
     }
+    html += '<h4>Ask these out loud</h4>' + list(result.ask);
+    if (result.find && result.find.length) html += '<h4>Check it without asking anyone</h4>' + list(result.find);
+    if (result.try) html += '<div class="result-try"><p><strong>Try this one thing:</strong> ' + escapeHtml(result.try) + '</p></div>';
+    if (result.support && result.support.length) {
+      html += '<details class="pullout"><summary>Other research agrees</summary><div class="pullout-body">' + paras(result.support) + '</div></details>';
+    }
+    html += adviceHtml(data, contexts);
+    html += readNote;
     html += HONESTY;
     html += '<div class="result-copy-source" hidden>' + escapeHtml(copyText) + '</div>';
     html += '<div class="result-tools">' +
+      '<a class="btn btn-primary" href="#practices">See the recommendations</a>' +
       '<button class="btn btn-outline" type="button" data-result-copy>Copy my questions</button>' +
       '<button class="btn btn-outline" type="button" data-result-email>Email this to me</button>' +
       '<button class="btn btn-outline" type="button" data-result-share data-result-share-key="wcirf_faculty_result_v1">Share my result</button>' +
+      '<button class="quiz-retake-link" type="button" data-faculty-retake>Retake the quiz</button>' +
       '<span class="result-tool-status" role="status" aria-live="polite"></span>' +
-      '</div>';
-    html += '<div class="quiz-actions">' +
-      '<button class="btn btn-outline" type="button" data-faculty-retake>Take the check again</button>' +
-      '<a class="btn btn-primary" href="#faculty-practices">See the five practice cards</a>' +
       '</div></div>';
     return html;
   }
@@ -148,7 +171,10 @@
         id: question.id,
         practice: question.practice,
         text: question.text,
-        options: shuffle(question.options)
+        options: shuffle(question.options).map(function (option) {
+          var points = typeof option.points === 'number' ? option.points : option.score;
+          return { text: option.text, score: points, value: points, context: option.context, advice: option.advice };
+        })
       };
     });
     this.answers = [];
@@ -294,7 +320,8 @@
       var scored = scoreQuiz(values, self.data);
       if (!scored.complete) return;
       self.contexts = self.optionalSelections.map(function (index) {
-        return optional.options[index] ? optional.options[index].context : '';
+        var option = optional.options[index];
+        return option ? (option.advice || option.context) : '';
       }).filter(Boolean);
       self.showResults(scored);
     });
@@ -308,7 +335,7 @@
     if (!result) return;
 
     this.phase = 'results';
-    this.app.innerHTML = resultHtml(result);
+    this.app.innerHTML = resultHtml(result, this.data, this.contexts);
 
     var values = scored.values;
     try {
@@ -322,7 +349,7 @@
     this.questions.forEach(function (question, index) {
       scores[question.practice] = values[index];
     });
-    sortPracticeCards(scores);
+    sortPracticeCards(scores, this.questions);
     setupPracticeCards(this.contexts);
 
     this.app.querySelector('[data-faculty-retake]').addEventListener('click', function () {
@@ -399,18 +426,12 @@
     setupPracticeCards([]);
   }
 
-  function sortPracticeCards(scores) {
-    var grid = document.querySelector('[data-faculty-practices]');
-    if (!grid) return;
-    captureCardOrder();
-    var sorted = cardOrder.slice().sort(function (a, b) {
-      var aScore = scores[a.getAttribute('data-faculty-card')] || 0;
-      var bScore = scores[b.getAttribute('data-faculty-card')] || 0;
-      return aScore - bScore || cardOrder.indexOf(a) - cardOrder.indexOf(b);
-    });
-    sorted.forEach(function (card, index) {
-      grid.appendChild(card);
-      card.open = index === 0;
+  /* Practices rated "Not yet" come first in the tabs, marked "Your next move". */
+  function sortPracticeCards(scores, questions) {
+    if (!window.WCIRF_UI || typeof window.WCIRF_UI.showTab !== 'function') return;
+    var keys = (questions || []).map(function (question) { return question.practice; });
+    keys.slice().reverse().forEach(function (key) {
+      if ((scores[key] || 0) === 0) window.WCIRF_UI.showTab(key, true);
     });
   }
 

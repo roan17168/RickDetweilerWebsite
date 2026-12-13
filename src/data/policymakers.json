@@ -3,47 +3,107 @@
     "questions": [
       {
         "id": "return",
-        "text": "What is the most important return on public spending for higher education?",
+        "text": "What is the strongest argument for public investment in higher education?",
         "options": [
-          { "text": "Filling workforce needs.", "value": "workforce" },
-          { "text": "Engaged, responsible citizens.", "value": "civic" },
-          { "text": "An economy that can adapt over the long run.", "value": "resilience" }
+          {
+            "text": "A workforce employers can hire.",
+            "outcome": "Workforce-First",
+            "value": "workforce"
+          },
+          {
+            "text": "Citizens who participate, give and lead.",
+            "outcome": "Civic-First",
+            "value": "civic"
+          },
+          {
+            "text": "An economy that can absorb change without leaving people behind.",
+            "outcome": "Resilience-First",
+            "value": "resilience"
+          }
         ]
       },
       {
         "id": "quality",
-        "text": "How should the quality of a college be judged?",
+        "text": "Which number would you most want in a committee report?",
         "options": [
-          { "text": "By what graduates earn in their first years.", "value": "workforce" },
-          { "text": "By how many graduates are civically involved, volunteer, give, and lead in their communities.", "value": "civic" },
-          { "text": "By how graduates are doing, in success and in involvement, twenty years on.", "value": "resilience" }
+          {
+            "text": "Job placement and earnings in the first years after graduation.",
+            "outcome": "Workforce-First",
+            "value": "workforce"
+          },
+          {
+            "text": "Alumni volunteering, giving and community leadership.",
+            "outcome": "Civic-First",
+            "value": "civic"
+          },
+          {
+            "text": "Earnings at ten and twenty years, and mobility across occupations.",
+            "outcome": "Resilience-First",
+            "value": "resilience"
+          }
         ]
       },
       {
         "id": "skills",
-        "text": "Which skills should public money favor?",
+        "text": "A program passes the early-earnings test but graduates stall by year ten. Your response?",
         "options": [
-          { "text": "Technical skills employers are asking for now.", "value": "workforce" },
-          { "text": "The skills of citizenship: reasoning, civil debate and working with people who disagree.", "value": "civic" },
-          { "text": "The ability to learn new things as jobs change.", "value": "resilience" }
+          {
+            "text": "The test worked. Entry-level outcomes are what we can verify.",
+            "outcome": "Workforce-First",
+            "value": "workforce"
+          },
+          {
+            "text": "Earnings were never the whole public return in the first place.",
+            "outcome": "Civic-First",
+            "value": "civic"
+          },
+          {
+            "text": "The test is too short. We need the long horizon in statute.",
+            "outcome": "Resilience-First",
+            "value": "resilience"
+          }
         ]
       },
       {
         "id": "risk",
-        "text": "What is the bigger risk to your state or the country?",
+        "text": "Where would you put a marginal dollar?",
         "options": [
-          { "text": "Not enough trained workers for current industries.", "value": "workforce" },
-          { "text": "Declining trust and participation in civic life.", "value": "civic" },
-          { "text": "Workers and employers unable to adapt to change.", "value": "resilience" }
+          {
+            "text": "Programs aligned to in-demand occupations.",
+            "outcome": "Workforce-First",
+            "value": "workforce"
+          },
+          {
+            "text": "Access and completion for underserved students.",
+            "outcome": "Civic-First",
+            "value": "civic"
+          },
+          {
+            "text": "Faculty contact, advising and experiential learning that keep students enrolled.",
+            "outcome": "Resilience-First",
+            "value": "resilience"
+          }
         ]
       },
       {
         "id": "funding",
-        "text": "A college asks for funding. What do you want to see first?",
+        "text": "Which risk concerns you most over the next decade?",
         "options": [
-          { "text": "Placement rates and employer demand.", "value": "workforce" },
-          { "text": "Evidence of graduates’ contribution to their communities.", "value": "civic" },
-          { "text": "Evidence of graduates’ progress over a career.", "value": "resilience" }
+          {
+            "text": "Skills gaps that stall employers.",
+            "outcome": "Workforce-First",
+            "value": "workforce"
+          },
+          {
+            "text": "Declining civic participation and trust.",
+            "outcome": "Civic-First",
+            "value": "civic"
+          },
+          {
+            "text": "Graduates trained narrowly for work that changes under them.",
+            "outcome": "Resilience-First",
+            "value": "resilience"
+          }
         ]
       }
     ],
@@ -51,49 +111,103 @@
       {
         "key": "workforce",
         "heading": "Workforce first",
-        "lead": "You want public money to lead to jobs. Constituents expect that, and it is a fair test.",
-        "research": [
-          "Major matters for the first job. Starting salaries differ widely by field, and in this study specialized preparation helped graduates get started. The advantage faded. Over a career, major was unrelated to success in most cases. Graduates who took more than half their courses outside their major were 24% more likely to report a higher income as adults, and 33% more likely if they came from lower-income families. Career preparation and broad study are not rivals. The strongest combination is a career-ready major with plenty of room left for courses outside it."
+        "lead": "You want the public investment to produce employable graduates. The evidence agrees with the goal and complicates the method.",
+        "finding": [
+          "Specialized preparation helped graduates get a first job, but that advantage faded. Graduates who took more than half their credits outside their major were 24% more likely to report a higher income as adults.",
+          "The effect was larger for the students public policy most intends to help: across all ages, 33% for graduates from lower-income families and 34% for those entering with lower test scores; and over a long career, graduates from lower-income families who studied broadly were 72% more likely to report greater success and 75% more likely to report a higher income. See all the findings: What Matters in College"
         ],
-        "questions": [
-          "What do we know about our graduates’ earnings and employment at ten and twenty years, not only the first few?",
-          "Do our funding formulas reward programs for early outcomes only?",
-          "When credit requirements have been reduced, do students have room for courses outside their major?",
-          "Which students have least access to broad study and faculty contact, and are they the ones, such as students from lower-income families, first-generation students and students from racial and ethnic minority groups, who would benefit most?"
+        "ask": [
+          "How will we know whether programs that pass the four-year earnings test serve graduates well at ten and twenty years?",
+          "Do our data show how many students complete credits outside their major?"
         ],
-        "action": "Ask your state’s higher education agency to report earnings ten and twenty years after graduation beside the early-earnings figures it already reports. Many states can do this with wage records they already hold."
+        "find": [
+          "Compare your state wage-record horizon (how many years after graduation earnings are tracked) against the four-year federal threshold."
+        ],
+        "try": "Use the Policy Brief Generator to request earnings ten and twenty years after graduation, alongside the measures you already collect.",
+        "support": [
+          "A 2026 survey of corporate recruiters found employers weigh communication (64%), problem-solving (62%) and adaptability (60%) most heavily in hiring.[6]"
+        ]
       },
       {
         "key": "civic",
         "heading": "Civic first",
-        "lead": "You see colleges as part of what holds a community together. The study measured that directly.",
-        "research": [
-          "Graduates were asked how much they give, how much they volunteer and whether they vote. Graduates who were closely involved with faculty and other students outside class were 56% more likely to give a larger share of their income and 42% more likely to volunteer more time. Voting was not linked to these experiences; giving and volunteering were. What graduates majored in made little difference.",
-          "The study also asked how often graduates had talked in college with people whose values, beliefs and backgrounds differed from their own. Those who often did were 26% more likely to be leaders as adults and 38% more likely to keep learning actively. These are the habits civic education aims to build: reasoning, civil disagreement and working with people who see things differently."
+        "lead": "You see the public return as citizenship, not only payroll. The study measured that directly.",
+        "finding": [
+          "Graduates closely involved with faculty and other students outside class were 56% more likely to give a larger share of their income to nonprofits and 42% more likely to volunteer.",
+          "An honest limit: voting was not linked to the college experiences measured. Giving and volunteering were."
         ],
-        "questions": [
-          "Does any measure in our accountability system capture civic outcomes?",
-          "Are the experiences linked to civic life, such as mentoring, campus involvement and conversations with people who disagree, available at commuter and part-time-serving institutions?",
-          "What have recent budget decisions done to faculty time with students?",
-          "Do students on our campuses hear, and engage with, the strongest arguments on more than one side of contested questions?"
+        "ask": [
+          "Does any state report include alumni volunteering or giving?",
+          "Which state or federal programs pay for faculty contact and campus involvement for low-income students, and what is happening to their funding?"
         ],
-        "action": "Ask institutions to report what share of students say a professor or staff member mentored them, using a question from a student engagement survey they already give."
+        "find": [
+          "Review whether your state alumni survey, if any, asks about civic behavior."
+        ],
+        "try": "Add one civic measure to the Policy Brief Generator, so the civic return has a number next to the earnings number.",
+        "support": [
+          "George Kuh found service learning and related practices tied to better grades and second-year persistence, with the largest benefits for underrepresented and low-income students.[4]"
+        ]
       },
       {
         "key": "resilience",
         "heading": "Resilience first",
-        "lead": "You are thinking about the economy your state and the country will have in twenty years, not this year’s openings. The study speaks most directly to this view.",
-        "research": [
-          "The study interviewed graduates about ten, twenty and forty years out of college. Breadth of study, intellectual challenge, and involvement with faculty and other students were linked to continued learning, to leadership, and to success over time. For example, graduates whose studies spanned many fields were 29% more likely to keep learning actively as adults. The book argues that first-job income, now widely used as a sign of quality, should be supplemented by indicators of longer-term value to the individual and to society."
+        "lead": "You are measuring a working life, not an entry point. That is where the evidence is strongest.",
+        "finding": [
+          "Americans now in their early forties had already held an average of 9.4 jobs by age 38, about twenty years into their working lives, according to the Bureau of Labor Statistics.[7]",
+          "The World Economic Forum expects nearly 40% of the skills used at work to change by 2030.[8] In the study, breadth, faculty contact and teaching that made students think were linked to adult income and to leadership, civic involvement, continued learning and fulfillment."
         ],
-        "questions": [
-          "Which of our measures would tell us whether graduates can adapt?",
-          "Do our policies encourage breadth of study, or squeeze it out?",
-          "Are we funding the things that are cheap and effective, such as faculty time with students, or only the things that are easy to count?",
-          "What would it take to follow a sample of graduates for twenty years?"
+        "ask": [
+          "What is the longest horizon in our current accountability statute, and what would it cost to extend it?",
+          "Do we fund the practices linked to completion, or only the credentials linked to current demand?"
         ],
-        "action": "Commission a ten- and twenty-year alumni outcomes survey for the public system, using questions that already exist, or link graduates’ records to state wage data."
+        "find": [
+          "Check whether your state participates in multi-state wage data exchanges that extend the earnings horizon."
+        ],
+        "try": "Use the model report-request language in the Policy Brief Generator. It adds a long horizon without discarding the measures you already have.",
+        "support": [
+          "Stacy Dale and Alan Krueger, tracking earnings for more than 20 years, found the effect of attending a more selective college fell close to zero once students’ own abilities and ambitions were accounted for.[9] Raj Chetty, David Deming and John Friedman found Ivy-Plus attendance raised the odds of reaching the top 1%, while the average effect across all graduates was small and not statistically significant.[10]"
+        ]
       }
-    ]
+    ],
+    "introTitle": "What should the public be buying?",
+    "intro": "Five questions. Two minutes. There are no wrong answers.",
+    "honesty": "Pick the answer that is true for you, even if it is not the one you think you should pick.",
+    "optional": {
+      "text": "One more, if you like. Where do you work?",
+      "note": "Not scored. It decides which card comes first.",
+      "options": [
+        {
+          "text": "A state legislature or governor's office [shows first: In your state]",
+          "advice": null
+        },
+        {
+          "text": "Congress or a federal agency [shows first: In Washington]",
+          "advice": null
+        },
+        {
+          "text": "A state higher education board or system office [shows first: In your state]",
+          "advice": null
+        }
+      ]
+    },
+    "tieBreaker": {
+      "text": "A constituent writes that her son's degree \"didn't lead anywhere.\" What would you want to know first?",
+      "options": [
+        {
+          "text": "Whether his program prepared him for jobs that were hiring.",
+          "outcome": "Workforce-First"
+        },
+        {
+          "text": "Whether college connected him to people and a community he could count on.",
+          "outcome": "Civic-First"
+        },
+        {
+          "text": "Whether he has been able to change course since, and what helped him do it.",
+          "outcome": "Resilience-First"
+        }
+      ]
+    },
+    "skip": "Skip the quiz and go to the recommendations",
+    "panels": {}
   }
 }

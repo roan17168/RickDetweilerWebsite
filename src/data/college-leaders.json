@@ -7,15 +7,18 @@
         "options": [
           {
             "text": "Job placement and starting salaries.",
-            "outcome": "Market"
+            "outcome": "Market",
+            "value": "market"
           },
           {
             "text": "Our mission and the kind of graduates we aim to produce.",
-            "outcome": "Mission"
+            "outcome": "Mission",
+            "value": "mission"
           },
           {
             "text": "What students experience here day to day.",
-            "outcome": "Experience"
+            "outcome": "Experience",
+            "value": "experience"
           }
         ]
       },
@@ -25,15 +28,18 @@
         "options": [
           {
             "text": "Enrollment marketing and new programs with demand.",
-            "outcome": "Market"
+            "outcome": "Market",
+            "value": "market"
           },
           {
             "text": "The programs most tied to our identity.",
-            "outcome": "Mission"
+            "outcome": "Mission",
+            "value": "mission"
           },
           {
             "text": "Faculty time with students and small classes.",
-            "outcome": "Experience"
+            "outcome": "Experience",
+            "value": "experience"
           }
         ]
       },
@@ -43,15 +49,18 @@
         "options": [
           {
             "text": "Course load and enrollments.",
-            "outcome": "Market"
+            "outcome": "Market",
+            "value": "market"
           },
           {
             "text": "Research and teaching as each department defines them.",
-            "outcome": "Mission"
+            "outcome": "Mission",
+            "value": "mission"
           },
           {
             "text": "Teaching plus out-of-class mentoring and involvement with students.",
-            "outcome": "Experience"
+            "outcome": "Experience",
+            "value": "experience"
           }
         ]
       },
@@ -61,15 +70,18 @@
         "options": [
           {
             "text": "First-job placement and salary.",
-            "outcome": "Market"
+            "outcome": "Market",
+            "value": "market"
           },
           {
             "text": "Stories of notable alumni.",
-            "outcome": "Mission"
+            "outcome": "Mission",
+            "value": "mission"
           },
           {
             "text": "What students experienced, and how alumni are doing years later.",
-            "outcome": "Experience"
+            "outcome": "Experience",
+            "value": "experience"
           }
         ]
       },
@@ -79,15 +91,18 @@
         "options": [
           {
             "text": "Most often less than a third. Major requirements dominate, even where an accreditor does not require it.",
-            "outcome": "Market"
+            "outcome": "Market",
+            "value": "market"
           },
           {
             "text": "About a third, mostly through a general education checklist.",
-            "outcome": "Mission"
+            "outcome": "Mission",
+            "value": "mission"
           },
           {
             "text": "Half or more by design, or, in licensed programs, breadth built into the major through courses outside the major, ethics, writing and connections among fields.",
-            "outcome": "Experience"
+            "outcome": "Experience",
+            "value": "experience"
           }
         ]
       }

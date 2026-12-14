@@ -10,12 +10,16 @@
    - The page is complete before this script runs. No element is hidden
      pending a script; there is no state in which a reader sees less than the
      built HTML.
-   - Under prefers-reduced-motion nothing animates. The counters print their
-     final value immediately and entrance reveals are skipped.
+   - Under prefers-reduced-motion nothing animates. Entrance reveals are
+     skipped and the figures simply appear.
+
+   No figure is ever counted up. A number on this site reads as itself the
+   instant it is on screen, in a still, and in a screenshot, so figures punch
+   in with a short scale rather than ticking through other numbers on the way.
 
    Built here:
    1. Hero figure strip, read from the study list further down the page.
-   2. Count-up on hero figures and on the research page's stat row.
+   2. A punch-in on the research page's stat row.
    3. A reading-progress bar on long pages.
    4. Pointer-tracked light on the hero and the navy study band.
    5. Slow drift on the hero's arc motif.
@@ -34,37 +38,6 @@
   function onIdle(fn) {
     if ('requestIdleCallback' in window) window.requestIdleCallback(fn, { timeout: 600 });
     else window.setTimeout(fn, 60);
-  }
-
-  /* Animate a number from zero to its final value, preserving the original
-     text exactly: "1,000" keeps its comma, "25–65" keeps its dash, "About 100"
-     keeps its word. Splitting on the first run of digits and leaving the rest
-     of the string alone is what keeps the display honest. */
-  function countUp(node) {
-    var original = node.getAttribute('data-count-value') || node.textContent;
-    var match = /^(\D*)(\d[\d,]*)(.*)$/.exec(original);
-    if (!match) return;
-    var prefix = match[1];
-    var digits = match[2];
-    var suffix = match[3];
-    var target = Number(digits.replace(/,/g, ''));
-    if (!target || !isFinite(target)) return;
-
-    var grouped = digits.indexOf(',') !== -1;
-    var duration = target > 300 ? 1100 : 750;
-    var started = null;
-
-    function frame(now) {
-      if (started === null) started = now;
-      var t = Math.min((now - started) / duration, 1);
-      /* Ease out: fast at the start, settling at the end. */
-      var eased = 1 - Math.pow(1 - t, 3);
-      var value = Math.round(target * eased);
-      node.textContent = prefix + (grouped ? value.toLocaleString('en-US') : String(value)) + suffix;
-      if (t < 1) window.requestAnimationFrame(frame);
-      else node.textContent = original;
-    }
-    window.requestAnimationFrame(frame);
   }
 
   function whenVisible(nodes, callback, options) {
@@ -116,7 +89,6 @@
       var li = document.createElement('li');
       var strong = document.createElement('span');
       strong.className = 'figure';
-      strong.setAttribute('data-count-value', f.value);
       strong.textContent = f.value;
       var span = document.createElement('span');
       span.className = 'figure-label';
@@ -126,22 +98,15 @@
       wrap.appendChild(li);
     });
     grid.appendChild(wrap);
-
-    var numbers = wrap.querySelectorAll('.figure');
-    if (reduceMotion) return;
-    whenVisible(Array.prototype.slice.call(numbers), countUp, { threshold: 0.6 });
   }
 
-  /* ------------------------------------------------------- 2. count-up pass */
+  /* --------------------------------------------------- 2. figure punch-in */
 
-  function countResearchStats() {
+  function punchResearchStats() {
     var stats = document.querySelectorAll('.research-stats strong');
     if (!stats.length || reduceMotion) return;
     whenVisible(Array.prototype.slice.call(stats), function (node) {
-      /* Only pure figures animate; "Every kind" and "About 100" stay as set. */
-      if (!/^\d[\d,]*$/.test(node.textContent.trim())) return;
-      node.setAttribute('data-count-value', node.textContent.trim());
-      countUp(node);
+      node.classList.add('figure-in');
     }, { threshold: 0.8 });
   }
 
@@ -560,7 +525,7 @@
 
   onIdle(function () {
     buildHeroFigures();
-    countResearchStats();
+    punchResearchStats();
     buildProgress();
     trackPointer();
     classifyRunins();

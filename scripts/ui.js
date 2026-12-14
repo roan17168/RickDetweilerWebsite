@@ -100,13 +100,17 @@
      visible. Reduced-motion users are skipped entirely. */
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!reduceMotion && 'IntersectionObserver' in window) {
-    var revealTargets = document.querySelectorAll(
-      '.home-section > .container > h2, .home-section .section-label, .audience-card,' +
-      ' .home-study-list li, .home-good-life-list li, .book-band,' +
-      ' .choosing-section > .container > h2, .research-section > .container > h2,' +
-      ' .understanding-section > .container > h2, .about-section > .container > h2,' +
-      ' .study-fact, .chart-card'
-    );
+    var revealTargets = document.querySelectorAll([
+      '.home-section > .container > h2', '.home-section .section-label', '.audience-card',
+      '.home-study-list li', '.home-good-life-list li', '.book-band',
+      '.choosing-section > .container > h2', '.research-section > .container > h2',
+      '.understanding-section > .container > h2', '.about-section > .container > h2',
+      '.study-fact', '.chart-card',
+      /* Added in the movement pass: the cards, pull-outs and table rows that
+         carry most of the reading below the fold. */
+      '.sidebar-card', '.pullout', '.callout', '.fact-box', '.timeline li',
+      '.data-table tbody tr'
+    ].join(','));
 
     if (revealTargets.length) {
       var revealObserver = new IntersectionObserver(function (entries) {
@@ -119,8 +123,23 @@
 
       Array.prototype.forEach.call(revealTargets, function (node) {
         /* Anything already within the first screen arrives with the page, so
-           it should not animate after the reader has started reading. */
+           it should not animate after the reader has started reading. This
+           also keeps every measured element (the audience heroes, the quiz
+           shell and its first answer) out of the reveal system entirely. */
         if (node.getBoundingClientRect().top < window.innerHeight * 0.85) return;
+
+        /* A group arrives as a short run: each revealed sibling is delayed by
+           its place in the run, capped so a long table does not crawl. */
+        var earlier = 0;
+        var previous = node.previousElementSibling;
+        while (previous) {
+          if (previous.classList.contains('reveal-target')) earlier += 1;
+          previous = previous.previousElementSibling;
+        }
+        node.classList.add('reveal-target');
+        if (earlier) {
+          node.style.setProperty('--reveal-delay', Math.min(earlier, 6) * 55 + 'ms');
+        }
         revealObserver.observe(node);
       });
     }

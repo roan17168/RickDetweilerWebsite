@@ -297,3 +297,25 @@ Captures: `artifacts/design/pilot/` (three widths, seven representative pages, `
 Checks after the pilot: `_kit/checks/check-text.js` **all pages match**, `_kit/checks/check-layout.js` **all layout checks pass**, `artifacts/run-all-checks.js` **0 failed**, `style-audit.js` **passes**, 19 pages × 2 widths with **no console errors and no horizontal overflow**.
 
 Known cosmetic leftovers inside the pilot scope: Home still has 10 radii and 17 sizes because its page sheet sets its own figures and pills; Choosing's hero and reading column are unchanged in structure, which is workstream D's job. These are the first items each stream inherits.
+
+---
+
+## 11. Movement pass (13 December 2026)
+
+A single motion layer, `src/styles/motion.css`, loaded after `overhaul.css`, plus a wider reveal list in `src/scripts/ui.js`. It adds movement only: no colour, size or position changes at rest, so the text and layout checks keep their meaning.
+
+**Masthead.** A gold hairline grows from the left under the link you are on or pointing at; the dropdown chevron turns with its menu, and the menu itself arrives with a short fade and lift. The header still gains its shadow and hairline at the scroll threshold it already had.
+
+**Entrances.** The home and interior heroes rise in a 40–320 ms cascade — eyebrow, headline, deck, actions, and the gold rule drawn left to right. Audience heroes are deliberately excluded: they carry the quiz, and the layout check measures the first answer's bottom edge, so nothing above that edge animates.
+
+**Reveals.** The shared IntersectionObserver now also watches sidebar cards, pull-outs, callouts, fact boxes, timeline steps and table rows. Each sibling is stamped with `--reveal-delay` from its place in the run, capped at six steps, so a grid or a table arrives as a short sweep instead of all at once. Elements in the first viewport are still skipped.
+
+**Surfaces and controls.** Cards lift 6 px with the deeper shadow while their icon medallion turns and grows; buttons lift 2 px, brighten and press back down; quiz choices slide 3 px on hover, ring in gold when chosen and pop on selection; table rows warm to a gold tint; tab panels fade up.
+
+**Tabs, restyled.** The ten long tab labels (five moves in college, five practices in teaching) wrapped into three ragged rows of pills with the open one floating as a white card. They are now a numbered chapter index: one full-width row per tab, hairlines between, a pale gold wash and a 3 px gold spine on the open one, and the panel below as paper. The 760 px rule that hides the list and stacks the panels is untouched.
+
+**No counted numbers.** The hero figure strip and the research stat row no longer count up from zero. A number on this site must read as itself in a still or a screenshot, so figures punch in at full value instead. Verified: the hero strip reads `1,000 · 25–65 · 6 · 40` at 200 ms and at 1.7 s.
+
+**Stops.** `prefers-reduced-motion` zeroes every animation and transition on the site, and print disables them too. Nothing is hidden at rest, so a failed script or a browser without IntersectionObserver still reads the whole page.
+
+Checks after the pass: `check-text` all pages match; `check-layout` all pass (quiz line included); `run-all-checks` 10 passed, 0 failed, 1 skipped (`visual-audit` needs puppeteer-core); `style-audit` passes (smallest text 13.1 px, measure ≤ 86 ch, contrast 13.72:1); `artifacts/design/motion-sweep.js` **60 page loads** (19 pages × 390/768/1440) with no sideways scroll, no console errors, and no element left invisible after a full scroll. Captures are regenerated on demand: `node artifacts/design/capture.js --out artifacts/design/check --tag check` (19 pages × 3 widths). The sweep is reusable: `node artifacts/design/motion-sweep.js`.

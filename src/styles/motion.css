@@ -1,0 +1,478 @@
+/* Motion layer — the movement pass.
+
+   Loaded after overhaul.css, so it only adds movement: it never changes a
+   colour, a size or a position at rest. Every rule here is either a
+   transition on a state that already exists (hover, focus, is-stuck,
+   is-open, checked, aria-selected) or a keyed animation the shared script
+   turns on when an element arrives.
+
+   Three rules hold the whole layer together:
+
+   1. Nothing is hidden waiting for a script. Resting states are the built
+      page; animation is added on top, so a failed script, a print view or a
+      reduced-motion reader sees exactly the same page.
+   2. Above-the-fold content is never animated on the pages whose layout
+      check measures the first quiz answer, so no entrance can move a
+      measured edge. Audience heroes and the quiz shell are left alone.
+   3. prefers-reduced-motion stops all of it.
+
+   ---------------------------------------------------------------- 1. TOKENS */
+
+:root {
+  --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --dur-quick: 170ms;
+  --dur-base: 260ms;
+  --dur-slow: 620ms;
+}
+
+/* ------------------------------------------------------------- 2. MASTHEAD */
+
+.site-header {
+  transition: background-color var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out),
+    border-color var(--dur-base) var(--ease-out);
+}
+
+.site-header .brand-name,
+.site-header .brand-tag {
+  transition: color var(--dur-base) var(--ease-out), opacity var(--dur-base) var(--ease-out);
+}
+
+.site-header.is-stuck .brand-tag {
+  opacity: 0.72;
+}
+
+/* A gold hairline that grows from the left under the link you are on or
+   pointing at, instead of a second colour on the label. */
+.primary-nav > a {
+  position: relative;
+  transition: color var(--dur-quick) var(--ease-out);
+}
+
+.primary-nav > a::after {
+  content: "";
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.45rem;
+  left: 0.75rem;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--gold-bright);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--dur-base) var(--ease-out);
+  pointer-events: none;
+}
+
+.primary-nav > a:hover::after,
+.primary-nav > a:focus-visible::after,
+.primary-nav > a[aria-current="page"]::after,
+.primary-nav > a.is-active::after {
+  transform: scaleX(1);
+}
+
+.nav-dropdown-toggle .chevron {
+  transition: transform var(--dur-base) var(--ease-spring);
+}
+
+.nav-dropdown.is-open .nav-dropdown-toggle .chevron,
+.nav-dropdown-toggle[aria-expanded="true"] .chevron {
+  transform: rotate(180deg);
+}
+
+@keyframes nav-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.nav-dropdown.is-open .nav-dropdown-menu {
+  animation: nav-menu-in var(--dur-base) var(--ease-out) both;
+  transform-origin: top left;
+}
+
+.nav-dropdown-menu a {
+  transition: background-color var(--dur-quick) var(--ease-out),
+    padding-left var(--dur-quick) var(--ease-out);
+}
+
+.nav-dropdown-menu a:hover,
+.nav-dropdown-menu a:focus-visible {
+  padding-left: 1.15rem;
+}
+
+@media (max-width: 960px) {
+  .primary-nav > a::after {
+    display: none;
+  }
+}
+
+/* -------------------------------------------------- 3. HERO ENTRANCE (ON LOAD)
+
+   Only heroes that do not carry a measured quiz: the home hero and the
+   interior chapter openers. The audience heroes keep their instant layout so
+   the first quiz answer lands at the same pixel on every load. */
+
+@keyframes entrance-rise {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes entrance-draw {
+  from {
+    transform: scaleX(0.001);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes entrance-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.js .home-hero-copy > .section-label,
+.js .home-hero .section-label,
+.js .page-hero .container > .section-label,
+.js .research-hero .container > .section-label,
+.js .choosing-hero:not(.audience-top) .container > .section-label {
+  animation: entrance-rise 560ms var(--ease-out) 40ms both;
+}
+
+.js .home-hero h1,
+.js .page-hero h1,
+.js .research-hero h1,
+.js .choosing-hero:not(.audience-top) h1 {
+  animation: entrance-rise var(--dur-slow) var(--ease-out) 100ms both;
+}
+
+.js .home-hero .lede,
+.js .home-hero-standfirst,
+.js .page-hero .lede,
+.js .research-hero .lede,
+.js .choosing-hero:not(.audience-top) .lede {
+  animation: entrance-rise var(--dur-slow) var(--ease-out) 180ms both;
+}
+
+.js .home-hero .btn,
+.js .home-hero .hero-figures,
+.js .page-hero .btn,
+.js .choosing-hero:not(.audience-top) .btn {
+  animation: entrance-rise 520ms var(--ease-out) 260ms both;
+}
+
+.js .home-hero .hero-rule,
+.js .page-hero .hero-rule,
+.js .choosing-hero .hero-rule {
+  transform-origin: left center;
+  animation: entrance-draw 640ms var(--ease-out) 220ms both;
+}
+
+.js .home-hero-panel {
+  animation: entrance-fade 700ms var(--ease-out) 320ms both;
+}
+
+/* ------------------------------------------------------------ 4. SCROLL REVEAL
+
+   The shared script adds .reveal-in as an element first enters the viewport,
+   and stamps --reveal-delay from its position among its siblings so a group
+   arrives as a short run rather than all at once. */
+
+@keyframes reveal-card {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.js .audience-card.reveal-in,
+.js .sidebar-card.reveal-in,
+.js .pullout.reveal-in,
+.js .callout.reveal-in,
+.js .fact-box.reveal-in,
+.js .chart-card.reveal-in {
+  animation: reveal-card 600ms var(--ease-out) both;
+  animation-delay: var(--reveal-delay, 0ms);
+}
+
+.js .data-table tbody tr.reveal-in {
+  animation: entrance-fade 380ms var(--ease-out) both;
+  animation-delay: var(--reveal-delay, 0ms);
+}
+
+/* The metallic rule under a chapter heading draws itself as the heading
+   arrives; the eyebrow dash does the same. */
+.js .reveal-in.section-label::before {
+  transform-origin: left center;
+  animation: entrance-draw 520ms var(--ease-out) both;
+}
+
+@keyframes figure-punch {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Its figure lands at full value: no digits run past the number in the copy. */
+.js .research-stats strong.figure-in {
+  display: inline-block;
+  animation: figure-punch 420ms var(--ease-spring) both;
+}
+
+/* -------------------------------------------------------- 5. CARDS AND SURFACES */
+
+.audience-card {
+  transition: transform var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out),
+    border-color var(--dur-base) var(--ease-out);
+}
+
+.audience-card:hover,
+.audience-card:focus-within {
+  transform: translateY(-6px);
+  box-shadow: var(--lift-2);
+  border-color: color-mix(in srgb, var(--gold) 70%, var(--border));
+}
+
+.audience-card .card-icon {
+  transition: transform 420ms var(--ease-spring),
+    background-color var(--dur-base) var(--ease-out);
+}
+
+.audience-card:hover .card-icon,
+.audience-card:focus-within .card-icon {
+  transform: rotate(-7deg) scale(1.08);
+}
+
+.audience-card .card-hook {
+  transition: color var(--dur-quick) var(--ease-out);
+}
+
+.sidebar-card,
+.pullout,
+.callout,
+.fact-box {
+  transition: transform var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out),
+    border-color var(--dur-base) var(--ease-out);
+}
+
+.sidebar-card:hover,
+.pullout:hover,
+.callout:hover,
+.fact-box:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--lift-1);
+  border-color: color-mix(in srgb, var(--gold) 45%, var(--border));
+}
+
+.data-table tbody tr {
+  transition: background-color var(--dur-quick) var(--ease-out);
+}
+
+.data-table tbody tr:hover {
+  background: color-mix(in srgb, var(--gold) 9%, transparent);
+}
+
+.chart-card {
+  transition: transform var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out);
+}
+
+.chart-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--lift-2);
+}
+
+/* --------------------------------------------------------------- 6. BUTTONS */
+
+.btn {
+  transition: transform var(--dur-quick) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out),
+    background-color var(--dur-base) var(--ease-out),
+    color var(--dur-base) var(--ease-out),
+    border-color var(--dur-base) var(--ease-out);
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+}
+
+.btn:active {
+  transform: translateY(0) scale(0.985);
+  transition-duration: 60ms;
+}
+
+.btn-primary:hover,
+.btn-gold:hover {
+  filter: brightness(1.06);
+}
+
+.btn-outline:hover {
+  box-shadow: var(--lift-1);
+}
+
+/* Arrows inside a link nudge forward with the pointer, nothing else moves. */
+.audience-card .btn svg,
+.card-link svg,
+.home-study-links a svg,
+.footer-nav a svg {
+  transition: transform var(--dur-base) var(--ease-out);
+}
+
+.audience-card:hover .btn svg,
+.card-link:hover svg,
+.home-study-links a:hover svg,
+.footer-nav a:hover svg {
+  transform: translateX(4px);
+}
+
+/* ---------------------------------------------------------------- 7. THE QUIZ */
+
+.quiz-choice {
+  transition: transform var(--dur-quick) var(--ease-out),
+    border-color var(--dur-quick) var(--ease-out),
+    background-color var(--dur-quick) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out);
+}
+
+.quiz-choice:hover {
+  transform: translateX(3px);
+}
+
+.quiz-choice:has(input:checked) {
+  box-shadow: 0 0 0 1px var(--gold), 0 10px 24px -18px rgba(20, 41, 74, 0.55);
+  animation: choice-pop 320ms var(--ease-spring);
+}
+
+@keyframes choice-pop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(0.986);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes step-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.quiz-step:not([hidden]) {
+  animation: step-in 320ms var(--ease-out) both;
+}
+
+/* The result band lands rather than appears. */
+.quiz-result:not([hidden]),
+[data-quiz-result]:not([hidden]) {
+  animation: step-in 420ms var(--ease-out) both;
+}
+
+/* ------------------------------------------------------------- 8. TABS, PANELS */
+
+.tablist [role="tab"] {
+  transition: color var(--dur-quick) var(--ease-out),
+    background-color var(--dur-quick) var(--ease-out);
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+[role="tabpanel"]:not([hidden]) {
+  animation: panel-in var(--dur-base) var(--ease-out) both;
+}
+
+/* ------------------------------------------------------------- 9. THE FOOTER */
+
+.js .footer-inner > * {
+  opacity: 1;
+}
+
+.footer-nav a,
+.footer-links a {
+  transition: color var(--dur-quick) var(--ease-out);
+}
+
+/* -------------------------------------------------------- 10. REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .audience-card:hover,
+  .audience-card:focus-within,
+  .sidebar-card:hover,
+  .pullout:hover,
+  .callout:hover,
+  .fact-box:hover,
+  .chart-card:hover,
+  .btn:hover,
+  .btn:active,
+  .quiz-choice:hover,
+  .quiz-choice:has(input:checked),
+  .audience-card:hover .card-icon {
+    transform: none;
+  }
+}
+
+/* ----------------------------------------------------------------- 11. PRINT */
+
+@media print {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

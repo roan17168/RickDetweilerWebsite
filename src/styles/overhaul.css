@@ -1415,6 +1415,71 @@ blockquote {
   text-transform: uppercase;
 }
 
+/* ---------------------------------------------------------------- TABS
+   Ten long labels across two pages (the five moves in college, the five
+   practices in teaching) wrapped into three ragged rows of pills, with the
+   open one floating as a white card above the rest. They read better as a
+   numbered chapter index: one full-width row per tab, a gold spine on the
+   open one, and the panel below as paper. The mobile rule that hides the
+   list and stacks the panels is untouched. */
+
+.tablist {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0;
+  margin-bottom: var(--s-4);
+  border-top: 1px solid var(--border);
+  border-bottom: 0;
+}
+
+.tab {
+  position: relative;
+  width: 100%;
+  padding: 0.8rem 1rem 0.8rem 1.15rem;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tab:hover {
+  background: color-mix(in srgb, var(--gold) 10%, transparent);
+  color: var(--navy);
+}
+
+.tab[aria-selected='true'] {
+  background: var(--gold-pale);
+  box-shadow: none;
+  color: var(--navy);
+  border-color: var(--border);
+  font-weight: 600;
+}
+
+.tab[aria-selected='true']::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--gold);
+}
+
+.tab-next {
+  margin-left: 0.35rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+}
+
+.tabpanel {
+  background: var(--paper);
+}
+
 /* ------------------------------------------------------------ 11. FOCUS, PRINT */
 
 :focus-visible {

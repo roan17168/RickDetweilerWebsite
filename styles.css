@@ -13413,7 +13413,7 @@ main :is(.section-label, .eyebrow) {
 
 /* Body copy at every depth, so a paragraph nested in a panel matches one in
    an essay. Excluded: things that are deliberately a size apart. */
-main :is(p, li, dd, dt, td, th):not(.lede):not(.small):not(.figure):not(.figure-label):not(.section-label) {
+main :is(p, li, dd, dt, td, th):not(.lede):not(.small):not(.figure):not(.figure-label):not(.section-label):not(.home-hero-standfirst) {
   font-size: var(--step-body);
   line-height: var(--lead-body);
 }
@@ -15086,6 +15086,7 @@ main {
   counter-reset: good-life;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
   gap: 1rem;
   margin: 1.5rem 0 0;
   padding: 0;
@@ -15110,9 +15111,18 @@ main {
   position: absolute;
   left: 1.1rem;
   top: 1.05rem;
+  /* refine.css empties this pseudo-element but still sizes it 0x0 with
+     overflow hidden. The content is restored here, so the box has to come
+     back too or the numeral is generated and never painted. */
+  width: auto;
+  height: auto;
+  margin: 0;
+  overflow: visible;
   font-family: var(--font-serif);
   font-size: 0.95rem;
   font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0;
   color: var(--gold-text);
 }
 
@@ -16073,6 +16083,290 @@ html {
 
   details.chapter:not([open]) > .chapter-body {
     display: block !important;
+  }
+}
+
+/* ============================================ 13. CONSISTENCY PASS (13 DEC 2026)
+
+   A full pass over the built site at 1440, 768 and 390 turned up a handful of
+   places where an older layer still won the cascade, or where a component was
+   designed for one page and then reused with the same shape everywhere. Each
+   rule below fixes the cause, not just the symptom.
+
+   ------------------------------------------------------------------ HEROES */
+
+/* The three long reads opened on a two-column spread: headline left, deck
+   right. The deck sat in the first grid row, stretched it to its own height
+   and pushed the eyebrow and headline 200px down, leaving an empty navy hole
+   above them. One column, in reading order, matches the audience heroes and
+   the phone layout, and removes the hole at every width. */
+@media (min-width: 941px) {
+  main :is(.research-hero, .understanding-hero, .what-matters-hero) > .container {
+    display: block;
+  }
+
+  main :is(.research-hero, .understanding-hero, .what-matters-hero) > .container > * {
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  main :is(.research-hero, .understanding-hero, .what-matters-hero) > .container > .section-label {
+    display: block;
+    margin-bottom: 0.9rem;
+  }
+
+  main :is(.research-hero, .understanding-hero, .what-matters-hero) > .container > h1 {
+    margin: 0;
+  }
+
+  main :is(.research-hero, .understanding-hero, .what-matters-hero) > .container > p {
+    max-width: 62ch;
+    margin-top: 1.15rem;
+  }
+}
+
+/* Every hero already carries its eyebrow dash. The extra rule above the label
+   made each page open with two short gold lines, one above the other. */
+.home-hero .hero-rule,
+.choosing-hero .hero-rule,
+.what-matters-hero .hero-rule,
+.page-hero .hero-rule {
+  display: none;
+}
+
+/* The home deck is a deck. A body-type catch-all had flattened it to 16px,
+   a step below the paragraph it introduces; with the exclusion in refine.css
+   it keeps the serif display size and reads as the hinge of the argument. */
+.home-hero .home-hero-standfirst {
+  max-width: 34ch;
+}
+
+/* ------------------------------------------------------------ CHAPTER BARS */
+
+/* Chapter titles are one step, not the section-heading step. The old
+   catch-all set them at 2.3rem, so a one-line chapter filled a card and the
+   stack read as a wall of headlines. This is the size the component was
+   designed around. */
+main .chapter-bar > :is(h2, h3) {
+  grid-row: 1;
+  align-self: center;
+  margin: 0;
+  padding-top: 0;
+  border-top: 0;
+  font-size: clamp(1.24rem, 1.06rem + 0.52vw, 1.5rem);
+  line-height: 1.3;
+}
+
+/* Some chapter bars carried an eyebrow and most did not, so one bar in five
+   was a line taller than its neighbours. The number and the title say the
+   same thing; the label stays in the document for text checks and assistive
+   technology that reads the heading in context. */
+.chapter-kicker {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* One row: number, title, chevron. With the label hidden the two-row bar
+   left an empty track and a gap under every title. */
+.chapter-bar {
+  grid-template-rows: auto;
+  align-items: center;
+}
+
+.chapter-bar::before,
+.chapter-chevron {
+  grid-row: 1;
+}
+
+/* --------------------------------------------------------------- NOTE CARD */
+
+/* The note card under the quiz was centred on the viewport at 736px, so on
+   every page it started 200px right of the column above and below it. It is
+   part of the reading column, so it starts where the rest of the page does. */
+.audience-note-section > .container {
+  justify-content: start;
+}
+
+/* ------------------------------------------------------------------- QUIZ */
+
+/* The quiz used three widths: progress bar 1078, answers 736, Next button
+   864. One measure for the whole step, so the answers and the button line up
+   and the card stops looking half empty. */
+[data-quiz-app] {
+  max-width: 864px;
+}
+
+.quiz-choice-list {
+  max-width: none;
+}
+
+/* The College Scorecard card is a card, not underlined running text. As an
+   inline link its padding painted 16px above its own line box and landed on
+   top of the download button above it. */
+.choosing-get-card {
+  display: block;
+  margin-top: 1.25rem;
+  text-decoration: none;
+}
+
+.choosing-get-card strong {
+  text-decoration: none;
+}
+
+/* ------------------------------------------------------------ END OF PAGE */
+
+/* The sources control is the last thing in the main column. It sat flush on
+   the footer, with no gap at all under the button. */
+.audience-layout {
+  padding-bottom: clamp(2rem, 4vw, 3rem);
+}
+
+.audience-main > p:last-child {
+  margin-top: 1.75rem;
+}
+
+/* The citation rule stopped at 631px while the rules above and below it ran
+   the full 1140. The wrapper keeps the text at a reading measure and lets the
+   rule keep the footer's width. */
+.footer-cite {
+  max-width: none;
+}
+
+.footer-cite > p {
+  max-width: 68ch;
+  margin: 0;
+}
+
+/* ------------------------------------------------------------------ HOME */
+
+/* The two study links rendered as a bulleted list, so a stray bullet sat
+   outside the first link and another floated between them. A row of links,
+   separated by a gold middot. */
+.home-study-links {
+  list-style: none;
+  padding-left: 0;
+}
+
+.home-study-links li + li::before {
+  content: "\00b7";
+  margin-right: 0.7rem;
+  color: var(--gold);
+  font-weight: 700;
+}
+
+/* ------------------------------------------------------------ INFO PAGES */
+
+/* About sections opened with a grey divider and, 45px below it, a gold dash
+   above the heading. Privacy has the same sections without the dash, so the
+   divider stays and the second rule goes. */
+.reading-body .about-section > h2:first-child::before {
+  content: none;
+}
+
+/* The section wrapper is not a section in the page-rhythm sense. A legacy
+   `[class$="-section"]` rule gave every chapter-section 60px of top and 68px
+   of bottom padding, so a stack of closed cards sat 145px apart. The card is
+   the block; the wrapper carries only the gap between cards. */
+main .reading-body > .chapter-section,
+main .audience-main > .chapter-section,
+main .findings-body > .chapter-section {
+  padding: 0;
+  border: 0;
+}
+
+/* The contents card starts where the hero ends. */
+.reading-body > .contents:first-child {
+  margin-top: clamp(1.75rem, 3vw, 2.5rem);
+}
+
+/* The long reads' decks were plain 16px body copy under a 3rem headline,
+   while the audience heroes introduce themselves at the lede step. The deck
+   is a lede everywhere; the second, explanatory paragraph stays at body size. */
+main :is(.research-hero, .understanding-hero, .what-matters-hero) > .container > p.lede {
+  max-width: 46rem;
+  font-size: var(--step-lede);
+  line-height: 1.55;
+}
+
+/* A page-rhythm rule gives the first `<section>` on a page a 60px top pad.
+   A chapter section is not a page section, and only the first one in a stack
+   received it, so the first card dropped 60px lower than the rest. */
+main .reading-body > .chapter-section:first-of-type,
+main .audience-main > .chapter-section:first-of-type,
+main .findings-body > .chapter-section:first-of-type {
+  padding-top: 0;
+}
+
+/* The research page's reading column carried its own 68px top pad and a
+   deeper bottom pad than every other long read, so its contents card sat
+   108px under the hero and its last card 96px above the footer. */
+main .reading-body.research-body {
+  padding-top: 0;
+  padding-bottom: 80px;
+}
+
+/* ------------------------------------------------------------------ TOOLS */
+
+/* Tool pages were inheriting the home page's display size for their h1
+   (65.6px), a full step above every interior page and bigger than the tool's
+   own section headings. They are utility pages, not covers. */
+main .tool-page h1,
+main .choosing-scorecard-shell h1 {
+  font-size: clamp(2.1rem, 3.4vw, 3rem);
+  line-height: 1.05;
+}
+
+/* The headings inside a tool card are labels for a group of fields, not
+   chapter titles. At the section step they competed with the page title. */
+main .tool-card h2,
+main .choosing-scorecard-shell h2 {
+  font-size: clamp(1.35rem, 1.15rem + 0.5vw, 1.6rem);
+  line-height: 1.25;
+}
+
+/* ------------------------------------------------------------- SMALL FIXES */
+
+/* The quiz progress bar ran the full card while the answers and the Next
+   button sat on an 864px measure. One measure for the whole step. */
+.quiz-progress {
+  max-width: 864px;
+  width: 100%;
+}
+
+/* A footnote marker after a full stop had no space after it, so "life.1" ran
+   straight into the next sentence. */
+sup {
+  margin-inline: 0.08em;
+}
+
+/* Sections that open with an eyebrow carry its short gold dash; the heading
+   under it then drew a second dash 30px lower. One mark per section. */
+main .container > .section-label + h2::before,
+main .container > .section-label + h3::before {
+  content: none;
+}
+
+/* The quiz header paragraph ran the full 1078px of the card (about 120
+   characters a line) while the step below sat on an 864px measure. One column
+   for the header, the progress, the answers and the button. */
+.quiz-intro > * {
+  max-width: 864px;
+}
+
+/* Four doors in a row, one of them with a two-line title: its quote and
+   action started 34px lower than its neighbours'. Reserve the two-line title
+   height on wide screens so every card in a row starts at the same place. */
+@media (min-width: 701px) {
+  .audience-card > :is(h2, h3) {
+    min-height: 2.55em;
   }
 }
 

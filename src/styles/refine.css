@@ -2378,7 +2378,7 @@ main :is(.section-label, .eyebrow) {
 
 /* Body copy at every depth, so a paragraph nested in a panel matches one in
    an essay. Excluded: things that are deliberately a size apart. */
-main :is(p, li, dd, dt, td, th):not(.lede):not(.small):not(.figure):not(.figure-label):not(.section-label) {
+main :is(p, li, dd, dt, td, th):not(.lede):not(.small):not(.figure):not(.figure-label):not(.section-label):not(.home-hero-standfirst) {
   font-size: var(--step-body);
   line-height: var(--lead-body);
 }

@@ -349,3 +349,26 @@ The bar is one grid: an automatic two-digit chapter number, the section's own `h
 **Placement.** Chapter stacks start at the same top line as the sticky sidebar; the numbered bars, the tab strip and the pull-outs inside them share the gold spine, white card and 12px radius. On phones the number column narrows, titles wrap, and the stack sits above the sidebar cards as before.
 
 Checks after the pass: `check-text` all pages match; `check-layout` all pass (quiz fold included); `run-all-checks` 10 passed, 0 failed, 1 skipped (`visual-audit` needs puppeteer-core); `style-audit` passes (smallest 13.12px, measure ≤ 86 ch, contrast 13.72:1); deep links, contents links, print open/restore, keyboard toggle and phone width verified in Chromium with no console errors.
+
+## 13. Live layout pass (13 December 2026)
+
+Every page was captured and measured at 1440, 768 and 390 rather than reviewed from a full-page screenshot, because a full-page capture fires the scroll reveals late and hides exactly the spacing it is meant to show. `artifacts/design/space-audit.js` records horizontal overflow, every top-level block's left and right edge and the vertical gap between stacked siblings; `artifacts/design/slices.js` writes readable viewport slices.
+
+**The cascade, fixed at the cause.** Two catch-all rules in `refine.css` were winning on specificity, not intent:
+
+- `main :is(h2, … [class$="-section"] h2 …)` set every chapter title at the section step (36.8px). The bar's own clamp never applied, so each one-line chapter filled a 120px card. Chapter titles now take the component's step, via a more specific selector.
+- `main :is(p, li, …):not(…):not(…)` (five `:not()` chains) flattened the home standfirst to 16px, a step *below* the paragraph it introduces. The standfirst is excluded in `refine.css`, so the serif deck returns.
+
+**Heroes.** The three long reads opened on a two-column spread, but the deck sat in the first grid row and stretched it, pushing the eyebrow and headline about 200px down and leaving an empty navy hole above them. All three now stack in reading order at the same left edge as every other chapter page. The duplicate gold dash above each eyebrow (an extra `.hero-rule` plus the label's own dash) is gone, and the long-read decks use the lede step like the audience heroes.
+
+**Chapter bars.** `.reading-body h2` was painting a hairline and 24px of top padding inside every bar. Bars are one row now: number, title, chevron. The three chapters that carried an eyebrow were the only ones a line taller than their neighbours; the kicker stays in the document but is visually hidden, so all seven bars in a stack are identical.
+
+**Chapter wrappers.** `[class$="-section"]` gave `.chapter-section` 60px top and 68px bottom padding (and the first one another 60px), so a stack of closed cards sat 145px apart and the first card dropped lower than the rest. The wrapper carries only the 14px gap; the card is the block.
+
+**Quiz.** The card used three widths: progress bar 1078, answers 736, Next button 864. Everything in the step, including the header paragraph, is now one 864px column and the progress bar stops at the answers. The leading em dash before the quiz line was a connector for a visually hidden heading, so it was dangling in plain sight; it now lives inside that hidden span. The “Sources for this page” control no longer sits on the footer, and the College Scorecard card link is a block card instead of an inline link whose padding painted over the download button above it.
+
+**Home.** The six “good life” cards generated their numerals and never painted them (a `0 × 0` pseudo-element), leaving a 50px gutter with nothing in it; the numbers are back and both card rows are the same height. The two study links were a bulleted list, with the bullets detached from the links; they are a row separated by a gold middot. The first audience card's two-line title pushed its quote 34px below its neighbours'; the title height is reserved so a row of doors aligns.
+
+**Footer, About, tools, Faculty.** The footer citation rule stopped at 631px while the rules above and below ran 1140; the text keeps its measure inside a full-width wrapper. About sections drew a grey divider and a gold dash 45px apart; privacy has the same sections with one divider, so About now matches. Tool pages inherited the home display size for their `h1` (65.6px) and the section step for headings inside a card; both are now one step down. Faculty had an orphan `<h3>1. Know their names</h3>` above the tab strip that repeated tab 1 and the panel heading.
+
+**Checks.** `check-text` all pages match (no sentence changed); `check-layout` all pass, quiz fold included; `run-all-checks` 10 passed, 0 failed, 1 skipped (`visual-audit` needs puppeteer-core); `style-audit` passes (13.12px smallest, ≤ 86 ch measure, 13.72:1); `motion-sweep` 60 page loads, 0 failing; `space-audit` 19 pages × 3 widths with no horizontal overflow. In Chromium: chapter toggle, hash deep link, print (closed bodies render, chevrons hidden, open state restored), and the 768/390 layouts were checked directly.

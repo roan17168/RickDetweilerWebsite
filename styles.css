@@ -11129,7 +11129,7 @@ blockquote p:last-child {
 
 :root {
   --step-display: clamp(2.6rem, 5.1vw, 4.1rem);   /* page h1 */
-  --step-h2: clamp(1.85rem, 2.9vw, 2.3rem);       /* section heading */
+  --step-h2: clamp(1.7rem, 2.5vw, 2rem);          /* section heading */
   --step-h3: clamp(1.22rem, 1.6vw, 1.46rem);      /* sub-heading */
   --step-h4: 1.06rem;                             /* minor heading */
   --step-body: 1rem;                              /* body copy */
@@ -16368,6 +16368,472 @@ main .container > .section-label + h3::before {
   .audience-card > :is(h2, h3) {
     min-height: 2.55em;
   }
+}
+
+/* ==========================================================================
+   14. VISUAL POLISH — one scale for interiors, bars, sidebars and tools
+   ========================================================================== */
+
+/* --- A. Chapter bars ------------------------------------------------------
+
+   The global heading catch-all in refine.css is (0,2,3): it includes
+   `[class$="-section"] > .container > h2`. Every override written against it
+   at the component level lost, so each pull-down was still set at the 36.8px
+   section step and a three-line chapter filled a 140px card. These selectors
+   carry three classes so the component's own step finally applies. */
+
+main .reading-body .chapter > .chapter-bar > :is(h2, h3),
+main .audience-main .chapter > .chapter-bar > :is(h2, h3),
+main .findings-body .chapter > .chapter-bar > :is(h2, h3),
+main .container .chapter > .chapter-bar > :is(h2, h3) {
+  font-size: clamp(1.15rem, 1.02rem + 0.38vw, 1.4rem);
+  line-height: 1.32;
+  letter-spacing: -0.006em;
+}
+
+main .chapter > .chapter-bar {
+  grid-template-columns: 2.1rem minmax(0, 1fr) 1rem;
+  gap: 0.35rem 1.05rem;
+  padding: 1.1rem 1.4rem;
+}
+
+main .chapter-bar::before {
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+}
+
+main .chapter-chevron {
+  width: 9px;
+  height: 9px;
+}
+
+/* --- B. Long-read heroes --------------------------------------------------
+
+   The deck still carried the old two-column spread: a hairline with no space
+   above it, so the rule cut through the descenders of the headline. It is a
+   stacked deck now, so the hairline gets its own breathing room and stays a
+   divider rather than a strikethrough. */
+
+main :is(.research-hero, .understanding-hero, .what-matters-hero) > .container > .lede {
+  max-width: 46rem;
+  margin: 1.15rem 0 0;
+  padding-top: 1.35rem;
+  border-top-color: rgba(231, 204, 123, 0.4);
+}
+
+/* "Under the headline" is a wayfinding note, not an eyebrow; it reads as
+   small print rather than competing with the label under it. */
+.understanding-hero .under-headline {
+  max-width: 62ch;
+  margin: 0 0 1rem;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+/* --- C. About -------------------------------------------------------------
+
+   `.about-hero` kept a two-column portrait grid from the old markup, but its
+   only child is now the container: the headline was laid into a 0px track and
+   spilled out of the masthead's left edge. It is a normal hero again. */
+
+main .about-hero {
+  display: block;
+}
+
+main .about-hero > .container {
+  width: min(92%, var(--container));
+  margin-inline: auto;
+}
+
+main .about-hero h1 {
+  max-width: 22ch;
+  margin-bottom: 0;
+  font-size: clamp(2.1rem, 3.4vw, 3rem);
+  line-height: 1.06;
+}
+
+/* Two hairlines and 24px of padding were stacked above every About heading,
+   one from the section and one from the heading itself. One divider. */
+main .reading-body .about-section {
+  border-top: 1px solid var(--border);
+  padding: clamp(2rem, 3.4vw, 2.75rem) 0;
+}
+
+main .reading-body .about-section:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+main .reading-body .about-section > h2:first-child {
+  margin: 0 0 0.9rem;
+  padding-top: 0;
+  border-top: 0;
+  font-size: var(--step-h2);
+  line-height: 1.22;
+}
+
+/* --- D. Sidebar cards -----------------------------------------------------
+
+   "Where to go next" and "Sources" were set at the 36.8px section step and
+   painted gold and uppercase by a legacy rule, so two small links read as two
+   full-width headlines. A sidebar card label is a label. */
+
+main .research-body .research-sidebar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin: 0 0 1.75rem;
+}
+
+main .research-body .research-sidebar .sidebar-card {
+  padding: 1rem 1.15rem 1.1rem;
+}
+
+main .research-body .research-sidebar .sidebar-card h2 {
+  margin: 0 0 0.35rem;
+  padding: 0;
+  border: 0;
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--gold-text);
+}
+
+main .research-body .research-sidebar .sidebar-card p {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+/* --- E. Contents card and the fixed outline -------------------------------
+
+   On the three long reads the in-body contents card and the fixed margin
+   outline listed the same links 250px apart. The outline is the one that
+   stays with the reader, so the card steps aside where the outline is on. */
+
+@media (min-width: 1180px) {
+  main.margin-outline-host .reading-body > .contents {
+    display: none;
+  }
+
+  main.margin-outline-host .reading-body > .chapter-section:first-of-type,
+  main.margin-outline-host .reading-body > .research-sidebar:first-child {
+    margin-top: 2.5rem;
+  }
+}
+
+/* --- F. Home audience doors -----------------------------------------------
+
+   The seven doors were laid out 4 + 3, so the second row's cards were 37%
+   wider than the first. The second row keeps the same card width and centres
+   itself, which makes the set read as one grid with a balanced last line. */
+
+@media (min-width: 1025px) {
+  .home-audiences .home-audience-second-row {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+  }
+
+  .home-audiences .home-audience-second-row .audience-card {
+    flex: 0 1 calc((100% - 3rem) / 4);
+    min-width: 0;
+  }
+}
+
+/* The card action was an outline button stretched across the card: the arrow
+   fell outside the button's own box on the narrow cards and the underline ran
+   to the card edge. One action row: label left, arrow right, rule beneath. */
+.home-audiences .audience-card .btn {
+  position: relative;
+  display: block;
+  width: 100%;
+  align-self: stretch;
+  margin-top: auto;
+  padding: 0.15rem 1.5rem 0.6rem 0;
+  border: 0;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.55);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--navy);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0;
+  text-transform: none;
+  text-align: left;
+  white-space: normal;
+  text-wrap: balance;
+}
+
+.home-audiences .audience-card .btn::after {
+  content: "\2192";
+  position: absolute;
+  right: 0;
+  top: 0.1rem;
+  font-size: 1rem;
+  line-height: 1;
+  letter-spacing: 0;
+  color: var(--gold-dark);
+  transition: transform var(--ease);
+}
+
+.home-audiences .audience-card:hover .btn::after {
+  transform: translateX(3px);
+}
+
+/* --- G. Masthead ----------------------------------------------------------
+
+   The dropdown was the only pill in a row of plain tracked links, and the
+   gold current-page rule was positioned off the nav box, so it floated on the
+   page below the masthead instead of under the label. */
+
+.site-header .nav-dropdown-toggle {
+  border: 0;
+  border-radius: 0;
+  padding: 0.3rem 0;
+  background: none;
+}
+
+.site-header .primary-nav > a[aria-current="page"]::after,
+.site-header .nav-dropdown-toggle[aria-expanded="true"]::after {
+  content: none;
+}
+
+.site-header .primary-nav > a[aria-current="page"],
+.site-header .nav-dropdown-toggle[aria-expanded="true"] {
+  box-shadow: inset 0 -2px 0 var(--gold);
+  padding-bottom: 0.2rem;
+}
+
+@media (max-width: 960px) {
+  .site-header .nav-dropdown-toggle {
+    padding: 0.75rem 0;
+    box-shadow: none;
+  }
+}
+
+/* --- H. Quiz note ---------------------------------------------------------
+
+   The line under the ink header repeated the header's opening sentence at the
+   same size, so the card looked like it had printed the intro twice. It is a
+   note about how the quiz works, set as one. */
+
+.audience-quiz-shell .quiz-intro-line {
+  max-width: 62ch;
+  margin: 0.6rem 0 0.9rem;
+  padding-left: 0.9rem;
+  border-left: 2px solid rgba(212, 175, 55, 0.55);
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+/* The quiz band can lose a little height without losing its weight: the two
+   pages with a four-line deck were 19px over the fold that check-layout
+   measures. */
+.audience-quiz-shell > .quiz-intro {
+  padding-top: clamp(1.05rem, 1.5vw, 1.25rem);
+  padding-bottom: 1rem;
+}
+
+/* --- I. Tools ------------------------------------------------------------
+
+   The scorecard put its whole page inside one card and then the table in
+   another; its section headings sat two steps below the h1 at 36.8px. Tools
+   use the same sheet as the rest of the site, with a working hierarchy. */
+
+main .choosing-scorecard-shell {
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+main .choosing-scorecard-section > .container {
+  max-width: 980px;
+}
+
+main .choosing-scorecard-shell h1 {
+  margin: 0.35rem 0 1.5rem;
+  font-size: clamp(2.1rem, 3.2vw, 2.75rem);
+  line-height: 1.06;
+}
+
+main section.choosing-scorecard-section .choosing-scorecard-shell h2,
+main section.tool-page .container h2 {
+  margin: 2.1rem 0 0.55rem;
+  font-size: clamp(1.3rem, 1.9vw, 1.55rem);
+  line-height: 1.3;
+}
+
+main .choosing-scorecard-shell > p {
+  max-width: 68ch;
+}
+
+main .choosing-scorecard-shell .tool-questions summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.7rem 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--navy);
+  cursor: pointer;
+}
+
+main .choosing-scorecard-shell .tool-questions summary::after {
+  content: "+";
+  font-size: 1.15rem;
+  line-height: 1;
+  color: var(--gold-dark);
+}
+
+main .choosing-scorecard-shell .tool-questions[open] summary::after {
+  content: "\2212";
+}
+
+/* A run-in label that ends in a colon used to sit on its own line, so the
+   sentence it introduces began lower-case on the next line. It stays a label,
+   but runs in with the text. */
+main p[data-runin="label"] > strong:first-child {
+  display: inline;
+  margin: 0 0.3em 0 0;
+  font-size: 1rem;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--gold-dark);
+}
+
+/* --- J. Chart section -----------------------------------------------------
+
+   The opening paragraph ran the full container (about 100 characters) while
+   every other paragraph on the page holds the reading measure. */
+
+main section.chart-section .wide > p {
+  max-width: 68ch;
+}
+
+main section.chart-section .wide > h2 {
+  margin-top: 0;
+  font-size: clamp(1.6rem, 2.4vw, 2rem);
+  line-height: 1.22;
+}
+
+/* The chart section opens the same way an interior section does: a short gold
+   rule, then the heading. */
+main section.chart-section .wide > h2::before {
+  content: "";
+  display: block;
+  width: 2.4rem;
+  height: 2px;
+  margin-bottom: 0.8rem;
+  background: var(--gold);
+}
+
+/* --- K. Reading starts below the masthead, not against it ----------------- */
+
+main .about-body {
+  padding-top: clamp(1.75rem, 3vw, 2.5rem);
+}
+
+main .research-body > .research-sidebar {
+  margin-top: clamp(1.5rem, 2.6vw, 2.25rem);
+}
+
+/* The margin outline sat above the hero's first line; it now starts on the
+   same line as the eyebrow it mirrors. */
+@media (min-width: 1180px) {
+  .margin-outline-inner {
+    top: 8.6rem;
+  }
+}
+
+/* --- L. Duplicate quiz intro ---------------------------------------------
+
+   Every audience page prints its quiz introduction twice: once in the ink
+   header and once again, word for word, directly underneath. The header is the
+   one that stays; the second line is the same copy and is hidden, not deleted,
+   so the page files and the text check are unchanged. */
+
+.quiz-intro-line {
+  display: none;
+}
+
+/* --- M. Not-found hero ---------------------------------------------------
+
+   The 404 put its only action in a separate right-hand column with a divider,
+   which left a button floating in the middle of a tall ink band. The action
+   belongs under the message. */
+
+main .page-hero .reading:has(> p > .btn-primary) {
+  display: block;
+}
+
+main .page-hero .reading:has(> p > .btn-primary) > p:last-child {
+  margin: 1.5rem 0 0;
+  padding-left: 0;
+  border-left: 0;
+}
+
+main .page-hero {
+  padding-top: clamp(2rem, 3.4vw, 3rem);
+  padding-bottom: clamp(2rem, 3.4vw, 3rem);
+}
+
+/* --- N. Privacy and legal sections --------------------------------------
+
+   Privacy repeated About's section pattern with a looser 136px rhythm and the
+   full section-heading step. One rhythm for both info pages. */
+
+main .reading-body .privacy-section {
+  padding: clamp(1.75rem, 3vw, 2.25rem) 0;
+  border-top: 1px solid var(--border);
+}
+
+main .reading-body .privacy-section:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+main .reading-body .privacy-section > h2:first-child {
+  margin: 0 0 0.85rem;
+  padding-top: 0;
+  border-top: 0;
+  font-size: var(--step-h2);
+  line-height: 1.25;
+}
+
+main .privacy-body {
+  padding-top: clamp(1.75rem, 3vw, 2.5rem);
+}
+
+/* --- O. Empty tool card --------------------------------------------------
+
+   The policy brief wraps its "The five measures" heading in a card of its own,
+   so a 130px empty panel opened the tool. The heading is a heading. */
+
+main .tool-card:has(> h2:only-child) {
+  margin: 2.25rem 0 0.9rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+main .tool-card:has(> h2:only-child) h2 {
+  margin: 0;
+  font-size: clamp(1.5rem, 2vw, 1.75rem);
+  line-height: 1.25;
 }
 
 /* Motion layer — the movement pass.

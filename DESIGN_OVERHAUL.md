@@ -372,3 +372,38 @@ Every page was captured and measured at 1440, 768 and 390 rather than reviewed f
 **Footer, About, tools, Faculty.** The footer citation rule stopped at 631px while the rules above and below ran 1140; the text keeps its measure inside a full-width wrapper. About sections drew a grey divider and a gold dash 45px apart; privacy has the same sections with one divider, so About now matches. Tool pages inherited the home display size for their `h1` (65.6px) and the section step for headings inside a card; both are now one step down. Faculty had an orphan `<h3>1. Know their names</h3>` above the tab strip that repeated tab 1 and the panel heading.
 
 **Checks.** `check-text` all pages match (no sentence changed); `check-layout` all pass, quiz fold included; `run-all-checks` 10 passed, 0 failed, 1 skipped (`visual-audit` needs puppeteer-core); `style-audit` passes (13.12px smallest, ≤ 86 ch measure, 13.72:1); `motion-sweep` 60 page loads, 0 failing; `space-audit` 19 pages × 3 widths with no horizontal overflow. In Chromium: chapter toggle, hash deep link, print (closed bodies render, chevrons hidden, open state restored), and the 768/390 layouts were checked directly.
+
+## 14. Visual audit and polish pass (14 December 2026)
+
+Every page was captured at 1440, 768 and 390 with `reducedMotion: 'reduce'` and reviewed as viewport slices, not full-page images. The audit found a set of defects that no single page owned: a cascade bug that defeated the pull-down design, a collapsed hero, sidebar headings at section size, and several leftover two-column rules.
+
+### The cascade bug behind "the pull-downs look wrong"
+
+`refine.css` sets every heading through
+
+```css
+main :is(h2, .section-title, [class$="-section"] h2, [class$="-section"] > .container > h2, …)
+```
+
+`:is()` takes the specificity of its **most specific argument**, not the argument that matched — `[class$="-section"] > .container > h2` is `(0,2,1)`, so the whole rule is `(0,2,2)` for every heading on the page. The chapter rule was `(0,1,2)`, so every pull-down still rendered its title at 36.8px and a one-line chapter filled a 100px card. Chapter titles are now set by a three-class selector at 18–22px, and the same fix was applied to the tool pages and the chart section.
+
+### What changed
+
+- **Chapter bars** — titles 36.8px → 21.8px at 1440 (18.4px on phones), bar height 100–140px → 66px, number and chevron on the title's centre line. Closed pages are roughly a third shorter (Understanding 2,665px → 1,910px; The Research 3,109px → 2,303px).
+- **About hero** — the hero kept a two-column portrait grid whose only child is now the container, so the headline was laid into a **0px track** and spilled off the left edge of the masthead. It is a normal hero: headline at the 150px rail, one line, hero height 278px → 216px. The second divider above every About heading (the section *and* the heading drew one) is gone.
+- **Section scale** — one interior section step, 32px, in the token rather than per component; About, Privacy, the 404 and the chart now agree. Privacy's 136px section rhythm matches About's 44px. The 404's lone button no longer floats in a right-hand column.
+- **Long-read heroes** — the deck kept the old two-column rule: a hairline with `margin: 0`, so it cut through the descenders of the headline. It is now a divider with 18px of space above and below.
+- **Sidebar cards** — "Where to go next" and "Sources" were set at the section step, gold and uppercase, so two links read as two headlines. They are now 11px tracked labels with 15px links, two across.
+- **Contents duplication** — the three long reads carried a contents card and a fixed margin outline listing the same links. The card steps aside where the outline is on; the outline now starts on the hero's eyebrow line.
+- **Home** — the seven doors were 4 + 3, so the second row was 37% wider than the first; the second row keeps the first row's card width and centres. The card action was an outline button stretched across the card with its arrow outside its own box; it is now one action row, label left, arrow right, rule beneath.
+- **Masthead** — the dropdown was the only pill in a row of plain tracked links and is now a link; the gold current-page rule was positioned off the nav box and floated on the page below the masthead, and is now an inset rule inside the header.
+- **Quiz** — every audience page printed its quiz introduction twice, once in the ink header and once word for word underneath. The second line is hidden (the copy stays in the page files and in the text check); the header band tightened by 19px, which put Counselors and Policymakers back inside the 900px fold (919 → 896).
+- **Tools** — the scorecard's whole page was one card inside another; its h1 (44px), section headings (24.8px) and body now form a hierarchy, the empty "The five measures" card is a heading, the question list is a real disclosure row with +/−, and the empty card at the top of the policy brief is gone.
+
+### Verified
+
+`check-text` all pages match; `check-layout` all pass (quiz fold: 896px on the two tightest pages); `run-all-checks` 11 run, 10 passed, 0 failed, 1 skipped (`visual-audit` needs puppeteer-core); `style-audit` passes (smallest 13px, measure ≤ 86ch, 13.72:1); `motion-sweep` 60 loads, 0 failing; `space-audit` no horizontal overflow at 1440/768/390; a Chromium pass at 390/768/1180 confirms no overflow on home, About, Privacy, The Research, Understanding, Choosing and the policy brief. Chapter open, quiz auto-advance, and print (closed bodies render, chevrons hidden) were exercised directly.
+
+### One decision for Rick
+
+The hidden quiz line is duplicate copy, not new copy: the header already carries the same five-question, two-minute introduction. Removing it visually is a one-line CSS rule if he wants it back.

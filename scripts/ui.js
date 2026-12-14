@@ -109,7 +109,7 @@
       /* Added in the movement pass: the cards, pull-outs and table rows that
          carry most of the reading below the fold. */
       '.sidebar-card', '.pullout', '.callout', '.fact-box', '.timeline li',
-      '.data-table tbody tr'
+      '.chapter', '.data-table tbody tr'
     ].join(','));
 
     if (revealTargets.length) {
@@ -323,6 +323,52 @@
       advancingChoice = null;
       if (!submit.disabled && document.documentElement.contains(submit)) submit.click();
     }, 180);
+  });
+
+  /* Chapter pull-downs: a link into a closed chapter (the contents list, a
+     margin-outline link, or a shared URL with a hash) opens the chapter that
+     holds the target before the browser scrolls to it. Without this, a link
+     to a heading would land on a closed bar and appear to do nothing. */
+  function openChaptersFor(target) {
+    var node = target;
+    while (node && node !== document.body) {
+      if (node.tagName === 'DETAILS' && node.classList.contains('chapter')) node.open = true;
+      node = node.parentElement;
+    }
+  }
+
+  function openChaptersForHash() {
+    var id = window.location.hash ? window.location.hash.slice(1) : '';
+    if (!id) return;
+    try { id = decodeURIComponent(id); } catch (error) { /* keep the raw value */ }
+    var target = document.getElementById(id);
+    if (target) openChaptersFor(target);
+  }
+
+  document.addEventListener('click', function (event) {
+    var link = event.target.closest ? event.target.closest('a[href^="#"]') : null;
+    if (!link) return;
+    var id = link.getAttribute('href').slice(1);
+    if (!id) return;
+    try { id = decodeURIComponent(id); } catch (error) { /* keep the raw value */ }
+    var target = document.getElementById(id);
+    if (target) openChaptersFor(target);
+  }, true);
+
+  window.addEventListener('hashchange', openChaptersForHash);
+  openChaptersForHash();
+
+  /* Print shows the whole document, so every chapter opens for the print
+     preview and folds back afterwards. */
+  var chapters = Array.prototype.slice.call(document.querySelectorAll('details.chapter'));
+  var openedForPrint = [];
+  window.addEventListener('beforeprint', function () {
+    openedForPrint = chapters.filter(function (chapter) { return !chapter.open; });
+    openedForPrint.forEach(function (chapter) { chapter.open = true; });
+  });
+  window.addEventListener('afterprint', function () {
+    openedForPrint.forEach(function (chapter) { chapter.open = false; });
+    openedForPrint = [];
   });
 
   var mobileDisclosures = document.querySelectorAll('[data-mobile-close]');

@@ -319,3 +319,33 @@ A single motion layer, `src/styles/motion.css`, loaded after `overhaul.css`, plu
 **Stops.** `prefers-reduced-motion` zeroes every animation and transition on the site, and print disables them too. Nothing is hidden at rest, so a failed script or a browser without IntersectionObserver still reads the whole page.
 
 Checks after the pass: `check-text` all pages match; `check-layout` all pass (quiz line included); `run-all-checks` 10 passed, 0 failed, 1 skipped (`visual-audit` needs puppeteer-core); `style-audit` passes (smallest text 13.1 px, measure ≤ 86 ch, contrast 13.72:1); `artifacts/design/motion-sweep.js` **60 page loads** (19 pages × 390/768/1440) with no sideways scroll, no console errors, and no element left invisible after a full scroll. Captures are regenerated on demand: `node artifacts/design/capture.js --out artifacts/design/check --tag check` (19 pages × 3 widths). The sweep is reusable: `node artifacts/design/motion-sweep.js`.
+
+## 12. Pull-down pass (13 December 2026)
+
+Rick's note on the FixUp review was that the long run of information down each page was meant to be pull-downs, not a wall of prose. This pass makes that literal and uniform. The copy is untouched: `check-text.js` still reports every sentence exact.
+
+**One component.** Every long section on a content page is now a numbered chapter:
+
+```html
+<section class="chapter-section">
+  <details class="chapter">
+    <summary class="chapter-bar">
+      <h2 id="…">Section title</h2>
+      <span class="chapter-chevron" aria-hidden="true"></span>
+    </summary>
+    <div class="chapter-body">…</div>
+  </details>
+</section>
+```
+
+The bar is one grid: an automatic two-digit chapter number, the section's own `h2`, and a chevron that turns when open. Where the page already had an eyebrow label (`Paying for College`, `Questions Worth Asking`, `Institutional Checklist`), it sits above the title as the chapter kicker. The reading sits on a white card inside a numbered stack, closed by default, and the counter runs per page so every page numbers from 01. Default-closed is deliberate: the pages now open as a contents page the reader can scan, and a chapter expands in place without moving the sidebar.
+
+**Where.** Choosing a College (5), Parents (5), Counselors (3), Faculty (2), College Leaders (6), Policymakers (4), Understanding College (9), What Matters in College (4) and The Research (9). In College and the five tabs keep their tab component; short end cards (the scorecard, the semester plan, the counselor kit, the policy generator, "Take it with you") stay open so a page still ends on a visible action. Home, About and Privacy are short editorial pages and keep their existing rhythm.
+
+**Links and keyboard.** A link into a closed chapter opens it first: the contents list on the three long reads, the fixed margin outline, a hash on load, and a shared URL. Printing opens every chapter for the preview and folds them back afterwards, with a CSS fallback for browsers that do not fire `beforeprint`. The bars are native `<details>`/`<summary>`, so Enter, Space, tap and screen readers work without new key handling.
+
+**What Matters, repaired.** The four findings after its contents list sat outside the reading container (a stray `</div>`), so they ran the full width of the window. They are now inside the container as chapters, which also brings the page back to the shared measure.
+
+**Placement.** Chapter stacks start at the same top line as the sticky sidebar; the numbered bars, the tab strip and the pull-outs inside them share the gold spine, white card and 12px radius. On phones the number column narrows, titles wrap, and the stack sits above the sidebar cards as before.
+
+Checks after the pass: `check-text` all pages match; `check-layout` all pass (quiz fold included); `run-all-checks` 10 passed, 0 failed, 1 skipped (`visual-audit` needs puppeteer-core); `style-audit` passes (smallest 13.12px, measure ≤ 86 ch, contrast 13.72:1); deep links, contents links, print open/restore, keyboard toggle and phone width verified in Chromium with no console errors.

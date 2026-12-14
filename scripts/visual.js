@@ -283,7 +283,10 @@
     var entries = [];
     sections.forEach(function (sec) {
       Array.prototype.forEach.call(sec.querySelectorAll('h2'), function (h2) {
-        if (!h2.closest('table, figure, figcaption, details')) entries.push(h2);
+        /* Chapter pull-downs keep their heading in the summary, so it is the
+           section's label and belongs in the outline; headings inside any
+           other disclosure (a pull-out) are captions for an object. */
+        if (!h2.closest('table, figure, figcaption, details:not(.chapter)')) entries.push(h2);
       });
     });
 

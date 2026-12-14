@@ -207,6 +207,7 @@
 }
 
 .js .audience-card.reveal-in,
+.js .chapter.reveal-in,
 .js .sidebar-card.reveal-in,
 .js .pullout.reveal-in,
 .js .callout.reveal-in,
@@ -226,6 +227,23 @@
 .js .reveal-in.section-label::before {
   transform-origin: left center;
   animation: entrance-draw 520ms var(--ease-out) both;
+}
+
+/* A chapter opens with the reading rising into place, so the pull-down
+   registers as a change rather than a jump. */
+@keyframes chapter-open {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.chapter[open] > .chapter-body {
+  animation: chapter-open 280ms var(--ease-out) both;
 }
 
 @keyframes figure-punch {

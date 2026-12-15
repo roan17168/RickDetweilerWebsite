@@ -407,3 +407,54 @@ main :is(h2, .section-title, [class$="-section"] h2, [class$="-section"] > .cont
 ### One decision for Rick
 
 The hidden quiz line is duplicate copy, not new copy: the header already carries the same five-question, two-minute introduction. Removing it visually is a one-line CSS rule if he wants it back.
+
+## 15. Art direction: "The plate" (14 December 2026)
+
+The site had one visual identity and no pictures. This pass gives every page a photograph without changing a word of copy and without moving a single block of layout.
+
+### The idea
+
+Rick's kit says to keep the portrait, the book cover and the milestones design; it also asks whether the site should stay deliberately typographic. The answer here is neither typographic nor stock-photographed: the pictures are treated as **printed plates** in an academic report. One duotone rule — navy in the shadows, gold in the highlights — is applied to every photograph by blending the image in `luminosity` mode over a single navy-to-gold ramp. A warm library, a cool corridor and a night-time portico therefore print as the same series. No page shows a face except About, which is Rick's own portrait.
+
+### What is on each page
+
+| Page | Plate | Crop |
+| --- | --- | --- |
+| Home | university quadrangle, colonnade at dawn | 70% 42% |
+| Choosing a College | library stacks, lit window at the end of the aisle | 62% 44% |
+| In College | seminar table, notebooks and glasses | 58% 52% |
+| Parents | family table with envelopes, mug and letter | 64% 46% |
+| Counselors | school corridor, noticeboard and lockers | 76% 50% |
+| Faculty | empty lecture hall, chalkboard in a beam of light | 68% 48% |
+| College Leaders | collegiate gothic facade at dusk | 72% 40% |
+| Policymakers | neoclassical columns and steps | 74% 46% |
+| Understanding College | grand reading room, long tables and lamps | 64% 52% |
+| What Matters in College | tree-lined path to a lit building at dusk | 66% 50% |
+| The Research | the library again, from the other end of the aisle | 26% 52% |
+| About | your portrait, framed; the facade behind it | 24% 46% |
+| Privacy | closed oak door, brass handle | 60% 50% |
+| 404 | the same door, closer | 78% 60% |
+
+Two plates are used twice by design: the library on Choosing and The Research, and the door on Privacy and the 404, each with a different crop so they read as two frames of one building. The five tool pages and the foundation reference page carry no plate and their ink is untouched.
+
+### Why it costs nothing
+
+- **The plate is a background layer inside the existing ink band**, not an `<img>` or a new block. No hero grew by a pixel: the quiz fold measured by `check-layout.js` is unchanged (tightest page still inside 900px), and the hero heights reported by `artifacts/design/plate-shots.js` match the pass before it.
+- **The scrim does the legibility work.** A navy gradient runs from 96% opacity behind the headline to 52% over the subject; on phones it is a flat 90–94% vertical wash. Text colour and contrast tokens are untouched, so `style-audit.js` still reads 13.72:1.
+- **The pictures are section-scoped by `body[data-page]`**, so one page's plate cannot leak into another, and the duotone ramp is switched off for tools and foundation.
+- **Weight:** ten WebP plates at quality 72 total 980KB, and each page loads only its own (50–180KB). The paper grain is an inline SVG, so no extra request.
+
+### Also in this pass
+
+- **About has its portrait back.** The portrait was in Rick's instruction to keep but was missing from the rebuilt hero. It now sits beside the headline in a gold hairline frame, cropped to 4:5, centred on wide screens and stacked under the title on phones (`aspect-ratio: 4/5`, `object-fit: cover`). No layout check covers About; checked directly at 1440, 1180, 1024 and 390 with no overflow and no collision with the margin outline.
+- **The book cover is framed like the plates** — a 1px gold keyline offset 7px and one soft shadow, so the two real photographs on the site belong to the same system.
+- **Paper grain.** A 5.5% monochrome noise tile repeats over the existing washes on `body`; it is what stops large empty parchment areas reading as flat white.
+- **Print** drops the plates and the grain; **reduced motion** has nothing to switch off because the layer does not animate.
+
+### Verified
+
+`check-text` all pages match (no sentence changed); `check-layout` all pass, quiz fold included; `run-all-checks` 11 run, 10 passed, 0 failed, 1 skipped (`visual-audit` needs puppeteer-core); `style-audit` passes (13.12px smallest, ≤86ch, 13.72:1); `motion-sweep` 60 loads 0 failing; `space-audit` no horizontal overflow; `artifacts/design/plate-shots.js` reports 28 captures (14 pages × 1440/390) with a resolved plate, zero overflow and zero script errors on every one, and every capture was reviewed as a viewport slice.
+
+### For Rick
+
+These ten plates are placeholders chosen to prove the direction; they are not commissioned photography. Each page names one image and one crop in `src/styles/art.css`, so swapping in real photographs — the same list, same treatment — is a one-line change per page. If he would rather the site stay purely typographic, deleting `art.css` from the list in `build.js` removes the whole layer and nothing else moves.

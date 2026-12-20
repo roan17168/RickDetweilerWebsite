@@ -1,0 +1,1637 @@
+/* ==========================================================================
+   EDITORIAL — "The Evidence" final design layer (18 December 2026)
+
+   This layer replaces the duotone stock plates and the layered cream/gold
+   treatments with one confident, printed-report world:
+
+     - A warm-paper editorial masthead: navy serif titles on paper with one
+       brass hairline, no background images or decorative geometry. The only
+       real photographs on the site are Rick's portrait and the book cover,
+       both kept and framed.
+     - Clean, warm-white paper; crisp white cards with one-step borders and
+       restrained shadows. No grain, no gold glows, no frosted panels.
+     - One brass accent, used for hairlines, small markers and focus states.
+     - Serif display + sans interface, with generous rhythm and clear measure.
+
+   It is loaded last and is intentionally decisive: most values carry
+   !important so that no legacy layer can reintroduce a stray tint or radius.
+   Copy, numbers, quiz logic, tools, downloads and SEO data are untouched.
+   ========================================================================== */
+
+:root {
+  /* Ink & paper */
+  --navy: #102a43;
+  --navy-700: #18395a;
+  --navy-deep: #0b2036;
+  --navy-soft: #2f4d68;
+  --navy-light: #526a80;
+  --ink: #1b2b3b;
+  --muted: #4d5e70;
+  --faint: #68798a;
+  --paper: #faf9f5;
+  --parchment: #faf9f5;
+  --surface: #ffffff;
+  --surface-alt: #f4f1e9;
+  --border: #e3dfd3;
+  --border-strong: #c6beab;
+
+  /* One restrained brass accent */
+  --gold: #b0832e;
+  --gold-bright: #e6c877;
+  --gold-dark: #7a5716;
+  --gold-text: #7a5716;
+  --gold-pale: #f5efe0;
+
+  --ink-inverse: #f4f1e8;
+  --muted-inverse: #c4d0dd;
+
+  /* Shape & depth */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --shadow-sm: 0 1px 2px rgba(11, 32, 54, 0.04);
+  --shadow: 0 14px 34px -18px rgba(11, 32, 54, 0.18);
+  --shadow-lg: 0 32px 64px -36px rgba(11, 32, 54, 0.3);
+  --lift-1: 0 1px 2px rgba(11, 32, 54, 0.04);
+  --lift-2: 0 20px 38px -24px rgba(11, 32, 54, 0.28);
+
+  /* Motion */
+  --ease: 170ms cubic-bezier(0.2, 0, 0, 1);
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --ease-soft: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* ------------------------------------------------------------ 1. PAPER & TYPE */
+
+html {
+  background: var(--paper);
+  scroll-padding-top: 96px;
+}
+
+body {
+  background: var(--paper) !important;
+  background-image: none !important;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: #f0e4c4;
+  color: var(--navy-deep);
+}
+
+:focus-visible {
+  outline: 2px solid #8a6516 !important;
+  outline-offset: 3px !important;
+}
+
+body .site-footer :focus-visible {
+  outline-color: var(--gold-bright) !important;
+}
+
+body main a:not(.btn) {
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+body main a:not(.btn):hover {
+  color: var(--gold-dark);
+}
+
+/* --------------------------------------------------------- 2. HEADER & FOOTER */
+
+body .site-header {
+  background: #fffdf9 !important;
+  border-bottom: 1px solid var(--border-strong) !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+body .nav-shell {
+  min-height: 76px !important;
+  width: min(92%, var(--container)) !important;
+}
+
+body .brand {
+  color: var(--navy-deep) !important;
+  font-family: var(--font-serif) !important;
+  font-weight: 600 !important;
+  font-size: 1.28rem !important;
+  letter-spacing: -0.012em !important;
+  gap: 0.8rem !important;
+}
+
+body .brand::before {
+  width: 3px !important;
+  height: 30px !important;
+  border-radius: 0 !important;
+  background: var(--gold) !important;
+}
+
+body .brand-name {
+  color: var(--navy-deep) !important;
+  font-family: var(--font-serif) !important;
+  font-weight: 600 !important;
+  font-size: 1.25rem !important;
+  line-height: 1.1 !important;
+  letter-spacing: -0.012em !important;
+}
+
+body .brand-tag {
+  margin-top: 0.2rem;
+  color: var(--gold-dark) !important;
+  font-family: var(--font-sans) !important;
+  font-size: 10.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.16em !important;
+  text-transform: uppercase !important;
+}
+
+body .primary-nav {
+  gap: 1.55rem !important;
+  color: var(--navy) !important;
+}
+
+body .primary-nav > a,
+body .nav-dropdown-toggle {
+  padding: 0.4rem 0 !important;
+  color: var(--navy) !important;
+  font-family: var(--font-sans) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.075em !important;
+  text-transform: uppercase !important;
+  text-decoration: none !important;
+  background-image: linear-gradient(var(--gold-dark), var(--gold-dark)) !important;
+  background-repeat: no-repeat !important;
+  background-position: 0 100% !important;
+  background-size: 0 2px !important;
+  transition: background-size 180ms cubic-bezier(0.2, 0, 0, 1), color 150ms ease !important;
+}
+
+body .primary-nav > a:hover,
+body .primary-nav > a:focus-visible,
+body .primary-nav > a[aria-current="page"],
+body .nav-dropdown-toggle:hover,
+body .nav-dropdown-toggle[aria-expanded="true"] {
+  color: var(--navy-deep) !important;
+  background-size: 100% 2px !important;
+}
+
+body .nav-dropdown-menu {
+  padding: 0.4rem !important;
+  background: #ffffff !important;
+  border: 1px solid var(--border) !important;
+  border-top: 2px solid var(--gold) !important;
+  border-radius: 0 0 8px 8px !important;
+  box-shadow: 0 24px 48px -20px rgba(11, 32, 54, 0.35) !important;
+}
+
+body .nav-dropdown-menu a {
+  padding: 0.6rem 0.75rem !important;
+  border-radius: 5px !important;
+  color: var(--navy) !important;
+  font-size: 0.9rem !important;
+  font-weight: 500 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  text-decoration: none !important;
+  background-image: none !important;
+}
+
+body .nav-dropdown-menu a:hover,
+body .nav-dropdown-menu a:focus-visible {
+  background: #f5f1e8 !important;
+  color: var(--navy-deep) !important;
+}
+
+body .nav-toggle {
+  color: var(--navy-deep) !important;
+  border: 1px solid var(--border-strong) !important;
+  border-radius: 6px !important;
+  background: transparent !important;
+}
+
+body .site-footer {
+  background: var(--navy-deep) !important;
+  background-image: none !important;
+  border-top: 1px solid rgba(230, 200, 119, 0.4) !important;
+  color: #c7d2de !important;
+}
+
+body .footer-inner {
+  width: min(92%, var(--container)) !important;
+  padding: 3.25rem 0 2rem !important;
+}
+
+body .footer-name {
+  margin-bottom: 0.65rem;
+  color: #f8f4ea !important;
+  font-family: var(--font-serif) !important;
+  font-size: 1.55rem !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.015em !important;
+}
+
+body .site-footer strong {
+  color: #f1ece0 !important;
+}
+
+body .site-footer a {
+  color: #e6c877 !important;
+  text-decoration-color: rgba(230, 200, 119, 0.4) !important;
+}
+
+body .site-footer a:hover {
+  color: #ffffff !important;
+}
+
+body .footer-cite {
+  border-top-color: rgba(255, 255, 255, 0.12) !important;
+  border-bottom-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+body .footer-cite p,
+body .footer-meta p,
+body .footer-brand p {
+  color: #c7d2de !important;
+}
+
+body .footer-nav a {
+  color: #dbe2ea !important;
+  text-decoration: none !important;
+  font-size: 0.9rem !important;
+}
+
+body .footer-nav a:hover {
+  color: #e6c877 !important;
+}
+
+/* --------------------------------------------------------------- 3. HEROES */
+
+body :is(.home-hero, .choosing-hero, .what-matters-hero, .page-hero) {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-color: var(--surface-alt) !important;
+  background-image: none !important;
+  color: var(--ink) !important;
+  border-bottom: 1px solid var(--border) !important;
+  box-shadow: none !important;
+}
+
+/* No background image or decorative geometry in the mastheads. */
+body :is(.home-hero, .choosing-hero, .what-matters-hero, .page-hero)::before,
+body :is(.home-hero, .choosing-hero, .what-matters-hero, .page-hero)::after {
+  content: none !important;
+  display: none !important;
+}
+
+body :is(.home-hero, .choosing-hero, .what-matters-hero, .page-hero) .section-label {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 0.7rem;
+  color: var(--gold-dark) !important;
+  font-family: var(--font-sans) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.15em !important;
+  text-transform: uppercase !important;
+  line-height: 1.3;
+}
+
+body :is(.home-hero, .choosing-hero, .what-matters-hero, .page-hero) .section-label::before {
+  content: "" !important;
+  display: inline-block !important;
+  width: 2rem !important;
+  height: 1px !important;
+  margin: 0 !important;
+  vertical-align: middle !important;
+  background: var(--gold) !important;
+  flex-shrink: 0;
+}
+
+body :is(.home-hero, .choosing-hero, .what-matters-hero, .page-hero) h1 {
+  font-family: var(--font-serif) !important;
+  font-weight: 600 !important;
+  color: var(--navy-deep) !important;
+  letter-spacing: -0.026em !important;
+  text-wrap: balance;
+}
+
+body :is(.choosing-hero, .what-matters-hero, .page-hero) h1 {
+  margin-top: 0.85rem;
+  font-size: clamp(1.95rem, 1.55rem + 1.7vw, 2.75rem) !important;
+  line-height: 1.08 !important;
+  max-width: 46rem !important;
+}
+
+body :is(.choosing-hero, .what-matters-hero, .page-hero) a:not(.btn) {
+  color: var(--gold-dark) !important;
+  text-decoration-color: rgba(122, 87, 22, 0.45) !important;
+}
+
+body :is(.choosing-hero, .what-matters-hero, .page-hero) a:not(.btn):hover {
+  color: var(--navy-deep) !important;
+}
+
+/* Audience chapter openers stay compact above the quiz. */
+body main .choosing-hero.audience-top {
+  padding-top: clamp(1.2rem, 1.8vw, 1.65rem) !important;
+  padding-bottom: clamp(1rem, 1.5vw, 1.2rem) !important;
+}
+
+body main :is(.choosing-hero, .what-matters-hero, .page-hero):not(.audience-top) {
+  padding-top: clamp(3rem, 5vw, 4.5rem) !important;
+  padding-bottom: clamp(2.75rem, 4.5vw, 3.85rem) !important;
+}
+
+body main .choosing-hero .audience-top-copy > p,
+body main .choosing-hero .audience-top-copy > .lede,
+body main .choosing-hero > .container > .lede,
+body main .research-hero > .container > .lede,
+body main .understanding-hero > .container > .lede,
+body main .what-matters-hero > .container > .lede,
+body main .what-matters-hero > .container > p.lede,
+body main .page-hero > .container > p {
+  max-width: 44rem !important;
+  margin: 0.95rem 0 0 !important;
+  padding-top: 0 !important;
+  border-top: 0 !important;
+  font-family: var(--font-serif) !important;
+  font-size: clamp(1.05rem, 0.9rem + 0.35vw, 1.15rem) !important;
+  font-style: normal !important;
+  font-weight: 400 !important;
+  line-height: 1.52 !important;
+  letter-spacing: 0 !important;
+  color: var(--ink) !important;
+}
+
+body main .what-matters-hero > .container > p:not(.lede) {
+  max-width: 66ch !important;
+  margin: 1.1rem 0 0 !important;
+  padding-top: 1rem !important;
+  border-top: 1px solid var(--border) !important;
+  font-family: var(--font-sans) !important;
+  font-size: 0.93rem !important;
+  line-height: 1.62 !important;
+  color: var(--muted) !important;
+}
+
+body main .what-matters-hero > .container > p:not(.lede) strong {
+  color: var(--navy);
+}
+
+/* Emphasis in the masthead copy: navy bold, never a light-on-dark tint. */
+body :is(.choosing-hero, .what-matters-hero, .page-hero) :is(strong, b) {
+  color: var(--navy-deep) !important;
+}
+
+body :is(.choosing-hero, .what-matters-hero, .page-hero) :is(em, i) {
+  color: inherit !important;
+}
+
+body main .under-headline {
+  margin: 0 0 1rem !important;
+  font-family: var(--font-sans) !important;
+  font-size: 1rem !important;
+  line-height: 1.5 !important;
+  color: var(--muted) !important;
+}
+
+body main .under-headline em {
+  color: var(--gold-dark);
+  font-style: normal;
+  font-weight: 600;
+}
+
+/* Home: the cover of the report. */
+body main .home-hero {
+  padding-top: clamp(3.5rem, 5.8vw, 5.5rem) !important;
+  padding-bottom: clamp(3.1rem, 5vw, 4.75rem) !important;
+}
+
+body main .home-hero .home-hero-grid {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.28fr) minmax(310px, 0.78fr) !important;
+  gap: clamp(2.2rem, 5vw, 4.5rem) !important;
+  align-items: center !important;
+}
+
+body main .home-hero .hero-rule {
+  display: none !important;
+}
+
+body main .home-hero h1 {
+  max-width: 17ch !important;
+  margin-top: 1.15rem !important;
+  font-size: clamp(2.7rem, 1.9rem + 4vw, 4.6rem) !important;
+  line-height: 1.02 !important;
+  letter-spacing: -0.028em !important;
+}
+
+body main .home-hero .home-hero-standfirst {
+  max-width: 27ch !important;
+  margin: 1.35rem 0 0 !important;
+  font-family: var(--font-serif) !important;
+  font-style: italic !important;
+  font-weight: 400 !important;
+  font-size: clamp(1.22rem, 1rem + 0.9vw, 1.55rem) !important;
+  line-height: 1.38 !important;
+  color: var(--ink) !important;
+}
+
+body main .home-hero .home-hero-standfirst::after {
+  content: "" !important;
+  display: block !important;
+  width: 2.75rem !important;
+  height: 1px !important;
+  margin-top: 1.35rem !important;
+  background: var(--gold) !important;
+}
+
+body main .home-hero .lede {
+  max-width: 43rem !important;
+  margin-top: 1.25rem !important;
+  font-family: var(--font-sans) !important;
+  font-size: 1rem !important;
+  line-height: 1.7 !important;
+  color: var(--muted) !important;
+}
+
+body main .home-hero-panel {
+  padding: clamp(1.5rem, 2.3vw, 2rem) !important;
+  background: #ffffff !important;
+  background-image: none !important;
+  border: 1px solid var(--border) !important;
+  border-top: 2px solid var(--gold) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 18px 36px -28px rgba(11, 32, 54, 0.32) !important;
+  color: var(--ink) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+body main .home-hero-panel::before {
+  display: none !important;
+}
+
+body main .home-hero-panel h2 {
+  margin-bottom: 0.85rem !important;
+  font-family: var(--font-serif) !important;
+  font-size: clamp(1.4rem, 1.22rem + 0.5vw, 1.62rem) !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
+  letter-spacing: -0.015em !important;
+  color: var(--navy) !important;
+}
+
+body main .home-hero-panel p {
+  margin-bottom: 0 !important;
+  font-family: var(--font-sans) !important;
+  font-size: 0.94rem !important;
+  line-height: 1.65 !important;
+  color: var(--ink) !important;
+}
+
+body main .home-hero-panel p + p {
+  margin-top: 0.9rem !important;
+  padding-top: 0.9rem !important;
+  border-top: 1px solid var(--border) !important;
+}
+
+body main .home-hero-panel strong {
+  color: var(--gold-dark) !important;
+  font-weight: 600 !important;
+}
+
+body main .home-hero .hero-figures {
+  border-top-color: var(--border-strong) !important;
+}
+
+body main .home-hero .hero-figures li + li::before {
+  background: var(--border) !important;
+}
+
+body main .home-hero .hero-figures .figure {
+  color: var(--navy) !important;
+}
+
+body main .home-hero .hero-figures .figure-label {
+  color: var(--muted) !important;
+}
+
+body main .about-hero .about-hero-grid {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(170px, 220px) !important;
+  gap: clamp(1.5rem, 4vw, 3.5rem) !important;
+  align-items: center !important;
+}
+
+body main .about-portrait {
+  margin: 0 !important;
+  justify-self: end;
+  width: 100%;
+  max-width: 220px !important;
+  padding: 8px !important;
+  background: #ffffff !important;
+  border: 1px solid var(--border-strong) !important;
+  border-radius: 2px !important;
+  box-shadow: 0 18px 34px -24px rgba(11, 32, 54, 0.35) !important;
+}
+
+body main .about-portrait img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: 50% 12%;
+  border-radius: 1px !important;
+}
+
+/* --------------------------------------------------------- 4. BUTTONS & FORMS */
+
+body .btn,
+body main .btn {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 44px !important;
+  padding: 0.7rem 1.3rem !important;
+  font-family: var(--font-sans) !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  letter-spacing: 0.07em !important;
+  text-transform: uppercase !important;
+  text-decoration: none !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease,
+    transform 130ms cubic-bezier(0.2, 0, 0, 1) !important;
+}
+
+body .btn-small,
+body main .btn-small {
+  min-height: 38px !important;
+  padding: 0.5rem 0.95rem !important;
+  font-size: 13px !important;
+}
+
+body .btn-primary,
+body main .btn-primary,
+body .quiz-nav .btn-primary,
+body main .quiz-nav .btn-primary {
+  background: var(--navy) !important;
+  border: 1px solid var(--navy) !important;
+  color: #ffffff !important;
+}
+
+body .btn-primary:hover,
+body main .btn-primary:hover,
+body .quiz-nav .btn-primary:hover,
+body main .quiz-nav .btn-primary:hover {
+  background: var(--navy-700) !important;
+  border-color: var(--navy-700) !important;
+  color: #ffffff !important;
+}
+
+body .btn-outline,
+body main .btn-outline {
+  background: #ffffff !important;
+  border: 1px solid #cbc4b3 !important;
+  color: var(--navy) !important;
+}
+
+body .btn-outline:hover,
+body main .btn-outline:hover {
+  background: #f7f4ec !important;
+  border-color: var(--navy) !important;
+  color: var(--navy) !important;
+}
+
+body .btn:not(:disabled):active,
+body main .btn:not(:disabled):active {
+  transform: scale(0.97);
+}
+
+body .btn:disabled,
+body main .btn:disabled,
+body .btn[aria-disabled="true"],
+body main .btn[aria-disabled="true"] {
+  opacity: 1 !important;
+  background: #ece9e0 !important;
+  border-color: #ded9cc !important;
+  color: #68727c !important;
+}
+
+body main .tool-field input:not([type="radio"]):not([type="checkbox"]),
+body main .tool-field select,
+body main .tool-field textarea,
+body main input[type="text"],
+body main input[type="email"],
+body main select,
+body main textarea {
+  padding: 0.65rem 0.8rem !important;
+  background: #ffffff !important;
+  border: 1px solid #cfc8b8 !important;
+  border-radius: 6px !important;
+  color: var(--ink) !important;
+  font-family: var(--font-sans) !important;
+  font-size: 1rem !important;
+  box-shadow: none !important;
+  transition: border-color 140ms ease, box-shadow 140ms ease !important;
+}
+
+body main .tool-field input:not([type="radio"]):not([type="checkbox"]):focus-visible,
+body main .tool-field select:focus-visible,
+body main .tool-field textarea:focus-visible,
+body main input[type="text"]:focus-visible,
+body main select:focus-visible,
+body main textarea:focus-visible {
+  outline: 2px solid #8a6516 !important;
+  outline-offset: 2px !important;
+  border-color: var(--navy) !important;
+}
+
+/* ------------------------------------------------------------- 5. HOME PAGE */
+
+body main .home-section {
+  padding: clamp(3.5rem, 5.5vw, 5rem) 0 !important;
+  background: var(--paper) !important;
+  border-bottom: 1px solid var(--border) !important;
+}
+
+body main .home-section > .container > h2 {
+  margin-bottom: 0.9rem !important;
+  font-family: var(--font-serif) !important;
+  font-size: clamp(1.8rem, 1.45rem + 1.1vw, 2.35rem) !important;
+  font-weight: 600 !important;
+  line-height: 1.14 !important;
+  letter-spacing: -0.022em !important;
+  color: var(--navy) !important;
+}
+
+body main .home-audiences > .container > h2::after,
+body main .home-outcomes-section > .container > h2::after,
+body main .home-book > .container > h2::after {
+  display: none !important;
+}
+
+body main .section-label {
+  color: var(--gold-dark) !important;
+  font-family: var(--font-sans) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.13em !important;
+  text-transform: uppercase !important;
+}
+
+body main .section-label::before {
+  background: var(--gold) !important;
+}
+
+body main .home-audiences-intro {
+  max-width: 42rem !important;
+  margin-bottom: 0 !important;
+  color: var(--muted) !important;
+  font-size: 1.02rem !important;
+  line-height: 1.65 !important;
+}
+
+body main .home-audiences .audience-grid {
+  margin-top: 2.1rem !important;
+  gap: 1.25rem !important;
+}
+
+body main .home-audiences .home-audience-second-row {
+  margin-top: 1.25rem !important;
+}
+
+body main .home-audiences .audience-card {
+  position: relative;
+  display: flex !important;
+  flex-direction: column !important;
+  padding: 1.65rem 1.5rem 1.35rem !important;
+  background: #ffffff !important;
+  background-image: none !important;
+  border: 1px solid #e3dfd3 !important;
+  border-top: 2px solid #173451 !important;
+  border-radius: 10px !important;
+  box-shadow: 0 1px 2px rgba(11, 32, 54, 0.04) !important;
+  overflow: hidden !important;
+  transition: transform 200ms cubic-bezier(0.2, 0, 0, 1), box-shadow 200ms cubic-bezier(0.2, 0, 0, 1),
+    border-color 180ms ease !important;
+}
+
+body main .home-audiences .audience-card::after {
+  display: none !important;
+}
+
+body main .home-audiences .audience-card::before {
+  top: 1.55rem !important;
+  right: 1.5rem !important;
+  color: var(--gold-dark) !important;
+  font-family: var(--font-sans) !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+  font-variant-numeric: tabular-nums;
+}
+
+body main .home-audiences .audience-card:hover,
+body main .home-audiences .audience-card:focus-within {
+  transform: translateY(-3px);
+  border-color: #c9c0ad !important;
+  border-top-color: var(--gold) !important;
+  box-shadow: 0 22px 38px -24px rgba(11, 32, 54, 0.3) !important;
+}
+
+body main .home-audiences .audience-card > :is(h2, h3, .card-hook, .btn) {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
+body main .home-audiences .audience-card > .card-icon {
+  display: grid;
+  place-items: center;
+  width: 42px !important;
+  height: 42px !important;
+  margin: 0 0 1.15rem !important;
+  border-radius: 50% !important;
+  background: #f6f3ea !important;
+  border: 1px solid #dcd5c3 !important;
+  box-shadow: none !important;
+  color: var(--navy) !important;
+}
+
+body main .home-audiences .audience-card .card-icon svg {
+  width: 20px !important;
+  height: 20px !important;
+  stroke-width: 1.6 !important;
+}
+
+body main .home-audiences .audience-card > :is(h2, h3) {
+  min-height: 0 !important;
+  margin-bottom: 0.55rem !important;
+  font-family: var(--font-serif) !important;
+  font-size: 1.35rem !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
+  letter-spacing: -0.015em !important;
+  color: var(--navy) !important;
+}
+
+body main .home-audiences .audience-card .card-hook {
+  flex-grow: 1;
+  margin-bottom: 1.2rem !important;
+  font-family: var(--font-serif) !important;
+  font-style: italic !important;
+  font-size: 1rem !important;
+  line-height: 1.55 !important;
+  color: #4d5e70 !important;
+}
+
+body main .home-audiences .audience-card .btn {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100% !important;
+  min-height: 0 !important;
+  margin: 0.2rem 0 0 !important;
+  padding: 0.85rem 0 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-top: 1px solid #e6e1d6 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: var(--navy) !important;
+  font-family: var(--font-sans) !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.065em !important;
+  text-transform: uppercase !important;
+  text-decoration: none !important;
+  text-align: left;
+}
+
+body main .home-audiences .audience-card .btn::after {
+  content: "\2192";
+  color: var(--gold-dark);
+  font-size: 1rem;
+  line-height: 1;
+  transition: transform 180ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+body main .home-audiences .audience-card .btn:hover {
+  background: transparent !important;
+  color: var(--gold-dark) !important;
+}
+
+body main .home-audiences .audience-card:hover .btn::after {
+  transform: translateX(3px);
+}
+
+/* The study band: one dark interruption, typeset like a report appendix. */
+body main .home-study {
+  background: var(--navy-deep) !important;
+  background-image: none !important;
+  color: #c7d2de !important;
+  border-top: 0 !important;
+}
+
+body main .home-study::before,
+body main .home-study::after {
+  content: none !important;
+  display: none !important;
+}
+
+body main .home-section.home-study > .container > h2 {
+  color: #f8f4ea !important;
+}
+
+body main .home-study .section-label {
+  color: var(--gold-bright) !important;
+}
+
+body main .home-study .section-label::before {
+  background: var(--gold-bright) !important;
+}
+
+body main .home-study-list {
+  gap: 0 2.5rem !important;
+  margin: 2rem 0 1.5rem !important;
+}
+
+body main .home-study-list li {
+  padding: 0.95rem 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: #c2cedb !important;
+  font-size: 0.95rem !important;
+  line-height: 1.55 !important;
+}
+
+body main .home-study-list li strong {
+  color: #f5f1e8 !important;
+}
+
+body main .home-study-links {
+  display: flex !important;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  list-style: none !important;
+}
+
+body main .home-study-links li {
+  margin: 0 !important;
+  font-size: 0.95rem !important;
+}
+
+body main .home-study-links li::before {
+  display: none !important;
+}
+
+body main .home-study-links a {
+  color: var(--gold-bright) !important;
+  font-weight: 500 !important;
+  text-decoration-color: rgba(230, 200, 119, 0.45) !important;
+}
+
+body main .home-study-links a:hover {
+  color: #ffffff !important;
+}
+
+body main .home-outcomes-intro {
+  max-width: 42rem;
+  color: var(--muted);
+}
+
+body main .home-good-life-list {
+  gap: 0 2.5rem !important;
+  margin-top: 1.75rem !important;
+}
+
+body main .home-good-life-list li {
+  padding: 1rem 0 1rem 2.4rem !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-top: 1px solid var(--border) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: var(--ink) !important;
+  font-size: 0.95rem !important;
+  line-height: 1.55 !important;
+}
+
+body main .home-good-life-list li::before {
+  top: 1.05rem !important;
+  left: 0 !important;
+  color: var(--gold-dark) !important;
+  font-family: var(--font-sans) !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em !important;
+  font-variant-numeric: tabular-nums;
+}
+
+body main .home-good-life-list strong {
+  color: var(--navy) !important;
+}
+
+/* The book: a real cover, presented on clean white. */
+body main .home-book {
+  background: #f3f0e8 !important;
+  border-bottom: 0 !important;
+}
+
+body main .home-book .book-band {
+  display: grid !important;
+  grid-template-columns: 170px minmax(0, 1fr) !important;
+  align-items: center !important;
+  gap: clamp(1.5rem, 3vw, 2.5rem) !important;
+  padding: clamp(1.5rem, 3vw, 2.25rem) !important;
+  background: #ffffff !important;
+  border: 1px solid #e0dbcf !important;
+  border-radius: 10px !important;
+  box-shadow: 0 1px 2px rgba(11, 32, 54, 0.04) !important;
+}
+
+body main .home-book .book-band::before {
+  display: none !important;
+}
+
+body main .home-book .book-band img {
+  width: 170px !important;
+  max-width: 100% !important;
+  border-radius: 3px !important;
+  outline: none !important;
+  box-shadow: 0 24px 42px -26px rgba(11, 32, 54, 0.55) !important;
+}
+
+body main .home-book-citation {
+  font-family: var(--font-serif) !important;
+  font-size: 1.08rem !important;
+  line-height: 1.55 !important;
+  color: var(--navy) !important;
+}
+
+body main .home-program-line {
+  max-width: none !important;
+  margin-top: 1.75rem !important;
+  padding-top: 1.35rem !important;
+  border-top: 1px solid rgba(16, 42, 67, 0.12) !important;
+  color: var(--muted) !important;
+  font-size: 0.9rem !important;
+}
+
+/* --------------------------------------------------- 6. INTERIOR COMPONENTS */
+
+body main .audience-quiz-section {
+  padding-top: 1.4rem !important;
+  padding-bottom: 2rem !important;
+  background: var(--paper) !important;
+}
+
+body main .audience-quiz-shell {
+  background: #ffffff !important;
+  border: 1px solid #ddd8cb !important;
+  border-top: 2px solid var(--gold) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 32px 64px -36px rgba(11, 32, 54, 0.38) !important;
+}
+
+body main .audience-quiz-shell > .quiz-intro {
+  padding: clamp(1.2rem, 1.9vw, 1.55rem) clamp(1.5rem, 2.6vw, 2rem) !important;
+  background: var(--surface-alt) !important;
+  background-image: none !important;
+  border-bottom: 1px solid var(--border) !important;
+  color: var(--ink) !important;
+}
+
+body main .audience-quiz-shell > .quiz-intro h2 {
+  margin-bottom: 0.5rem !important;
+  font-family: var(--font-serif) !important;
+  font-size: clamp(1.45rem, 1.25rem + 0.65vw, 1.8rem) !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
+  letter-spacing: -0.018em !important;
+  color: var(--navy) !important;
+}
+
+body main .audience-quiz-shell > .quiz-intro p {
+  color: var(--muted) !important;
+  font-size: 0.95rem !important;
+  line-height: 1.62 !important;
+}
+
+body main .quiz-intro-line {
+  color: var(--muted) !important;
+}
+
+body main .quiz-step {
+  color: var(--gold-dark) !important;
+  font-family: var(--font-sans) !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.12em !important;
+}
+
+body main .quiz-progress {
+  height: 3px !important;
+  accent-color: var(--gold) !important;
+  border-radius: 999px !important;
+  overflow: hidden;
+}
+
+body main .quiz-question {
+  margin-bottom: 0.55rem !important;
+  font-family: var(--font-serif) !important;
+  font-size: clamp(1.35rem, 1.2rem + 0.55vw, 1.62rem) !important;
+  font-weight: 600 !important;
+  line-height: 1.28 !important;
+  letter-spacing: -0.015em !important;
+  color: var(--navy) !important;
+}
+
+body main .quiz-instruction {
+  margin-bottom: 1rem !important;
+  color: var(--muted) !important;
+  font-size: 0.93rem !important;
+  line-height: 1.55 !important;
+}
+
+body main .quiz-choice {
+  padding: 0.8rem 1rem !important;
+  background: #ffffff !important;
+  border: 1px solid #ddd8cb !important;
+  border-radius: 8px !important;
+  color: var(--ink) !important;
+  font-family: var(--font-sans) !important;
+  font-size: 0.96rem !important;
+  line-height: 1.45 !important;
+  transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease !important;
+}
+
+body main .quiz-choice:hover {
+  background: #fbf9f4 !important;
+  border-color: #b8af9c !important;
+}
+
+body main .quiz-choice:has(input:checked) {
+  border-color: var(--navy) !important;
+  background: #f3f6fa !important;
+  box-shadow: inset 3px 0 0 var(--gold) !important;
+}
+
+body main .quiz-choice input {
+  accent-color: var(--navy) !important;
+}
+
+body main .quiz-nav .btn {
+  min-width: 8rem;
+}
+
+/* Hero side panels: one quiet paper card with a brass top rule. */
+body main .audience-note-section {
+  padding: 0 0 1.75rem !important;
+  background: var(--paper) !important;
+}
+
+body main .audience-note-section .audience-top-panel,
+body main .audience-top-panel {
+  padding: clamp(1.5rem, 2.2vw, 1.85rem) clamp(1.5rem, 2.4vw, 2rem) !important;
+  background: #ffffff !important;
+  border: 1px solid #e3dfd3 !important;
+  border-top: 2px solid var(--gold) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 1px 2px rgba(11, 32, 54, 0.04) !important;
+}
+
+body main .audience-top-panel h2,
+body main .audience-top-panel h3 {
+  margin-bottom: 0.6rem !important;
+  font-family: var(--font-serif) !important;
+  font-size: clamp(1.35rem, 1.2rem + 0.55vw, 1.6rem) !important;
+  font-weight: 600 !important;
+  line-height: 1.22 !important;
+  letter-spacing: -0.015em !important;
+  color: var(--navy) !important;
+}
+
+body main .audience-top-panel p,
+body main .audience-top-panel li {
+  max-width: 68ch;
+  color: var(--ink) !important;
+  font-family: var(--font-sans) !important;
+  font-size: 1rem !important;
+  line-height: 1.65 !important;
+}
+
+body main .audience-top-panel strong {
+  color: var(--navy);
+}
+
+/* Sidebar cards. */
+body main .audience-sidebar .sidebar-card,
+body main .reading-body .research-sidebar .sidebar-card {
+  padding: 1.35rem 1.4rem !important;
+  background: #ffffff !important;
+  border: 1px solid #e3dfd3 !important;
+  border-radius: 10px !important;
+  box-shadow: 0 1px 2px rgba(11, 32, 54, 0.04) !important;
+}
+
+body main .audience-sidebar .sidebar-card > :is(h2, h3),
+body main .reading-body .research-sidebar .sidebar-card > :is(h2, h3) {
+  margin-bottom: 0.6rem !important;
+  color: var(--gold-dark) !important;
+  font-family: var(--font-sans) !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  line-height: 1.4 !important;
+  letter-spacing: 0.11em !important;
+  text-transform: uppercase !important;
+}
+
+body main .audience-sidebar .sidebar-card p,
+body main .audience-sidebar .sidebar-card li,
+body main .reading-body .research-sidebar .sidebar-card p {
+  margin-bottom: 0.45rem !important;
+  color: var(--muted) !important;
+  font-size: 0.94rem !important;
+  line-height: 1.58 !important;
+}
+
+body main .audience-sidebar .sidebar-card a,
+body main .reading-body .research-sidebar .sidebar-card a {
+  color: var(--navy) !important;
+  text-decoration-color: rgba(176, 131, 46, 0.55) !important;
+  text-underline-offset: 2px;
+}
+
+body main .audience-sidebar .sidebar-card a:hover,
+body main .reading-body .research-sidebar .sidebar-card a:hover {
+  color: var(--gold-dark) !important;
+}
+
+body main .audience-sidebar .sidebar-card[data-sidebar-result] {
+  background: var(--navy-deep) !important;
+  border-color: var(--navy-deep) !important;
+  color: #f4f1e8 !important;
+}
+
+body main .audience-sidebar .sidebar-card[data-sidebar-result] > :is(h2, h3) {
+  color: var(--gold-bright) !important;
+}
+
+body main .audience-sidebar .sidebar-card[data-sidebar-result] p,
+body main .audience-sidebar .sidebar-card[data-sidebar-result] li,
+body main .audience-sidebar .sidebar-card[data-sidebar-result] a {
+  color: #edf1f5 !important;
+  text-decoration-color: rgba(230, 200, 119, 0.5) !important;
+}
+
+body main .audience-sidebar .sidebar-card[data-sidebar-result] a:hover {
+  color: var(--gold-bright) !important;
+}
+
+body main .audience-sidebar .sidebar-card--alert {
+  background: #ffffff !important;
+  border-top: 2px solid var(--gold) !important;
+}
+
+body main .audience-sidebar .sidebar-card--alert > h3 {
+  color: var(--navy) !important;
+  font-family: var(--font-serif) !important;
+  font-size: 1.1rem !important;
+  font-weight: 600 !important;
+  line-height: 1.28 !important;
+  letter-spacing: -0.012em !important;
+  text-transform: none !important;
+}
+
+body main .audience-sidebar .sidebar-card--alert li {
+  color: var(--ink) !important;
+}
+
+/* Chapters. */
+body main .chapter {
+  background: #ffffff !important;
+  border: 1px solid #e1dcd0 !important;
+  border-radius: 10px !important;
+  box-shadow: 0 1px 2px rgba(11, 32, 54, 0.035) !important;
+}
+
+body main .chapter-bar {
+  padding: 1.25rem 1.45rem !important;
+  transition: background-color 150ms ease !important;
+}
+
+body main .chapter-bar > :is(h2, h3) {
+  font-family: var(--font-serif) !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.014em !important;
+  color: var(--navy) !important;
+}
+
+body main .chapter-bar::before {
+  color: var(--gold-dark) !important;
+  font-family: var(--font-sans) !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+}
+
+body main .chapter-kicker {
+  color: var(--gold-dark) !important;
+}
+
+body main .chapter-bar:hover {
+  background: #faf8f2 !important;
+}
+
+body main .chapter[open] > .chapter-bar {
+  background: #f8f5ee !important;
+  border-bottom: 1px solid #e7e2d6 !important;
+}
+
+body main .chapter-chevron {
+  border-right-color: var(--gold-dark) !important;
+  border-bottom-color: var(--gold-dark) !important;
+}
+
+body main .chapter-body {
+  padding: 1.35rem 1.5rem 1.65rem !important;
+}
+
+/* Contents & margin outline. */
+body main .contents,
+body main .margin-outline-inner {
+  background: #ffffff !important;
+  border: 1px solid #e3dfd3 !important;
+  border-radius: 10px !important;
+  box-shadow: 0 1px 2px rgba(11, 32, 54, 0.04) !important;
+}
+
+body main .contents-label,
+body main .margin-outline-inner .contents-label,
+body main .margin-outline-label {
+  margin: 0 0 0.8rem !important;
+  color: var(--gold-dark) !important;
+  font-family: var(--font-sans) !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.11em !important;
+  line-height: 1.4 !important;
+  text-transform: uppercase !important;
+}
+
+/* Pull-outs and end cards. */
+body main .pullout {
+  background: #f7f4ec !important;
+  border: 1px solid #e7e1d4 !important;
+  border-left: 2px solid var(--gold) !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+}
+
+body main .audience-main > .choosing-section:last-of-type,
+body main .audience-main > .choosing-section[data-all-five] {
+  padding: 1.5rem 1.65rem 1.6rem !important;
+  background: #ffffff !important;
+  border: 1px solid #e1dcd0 !important;
+  border-radius: 10px !important;
+  box-shadow: 0 1px 2px rgba(11, 32, 54, 0.035) !important;
+}
+
+body main .audience-main > .choosing-section:last-of-type > h2,
+body main .audience-main > .choosing-section[data-all-five] > h2 {
+  font-family: var(--font-serif) !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.015em !important;
+  color: var(--navy) !important;
+}
+
+body main .audience-main .choosing-section .choosing-get-card {
+  border: 1px solid #cbc4b3 !important;
+  border-radius: 6px !important;
+  color: var(--navy) !important;
+  font-family: var(--font-sans) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+}
+
+body main .audience-main .choosing-section .choosing-get-card:hover {
+  border-color: var(--navy) !important;
+  background: #f7f4ec !important;
+}
+
+/* Tool pages. */
+body main .tool-card {
+  background: #ffffff !important;
+  border: 1px solid #e1dcd0 !important;
+  border-radius: 10px !important;
+  box-shadow: 0 1px 2px rgba(11, 32, 54, 0.035) !important;
+}
+
+/* Policy Brief heading cards are headings, not empty panels. */
+body main .tool-card:has(> h2:only-child) {
+  margin: 2.35rem 0 0.95rem !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+body main .tool-card:has(> h2:only-child) h2 {
+  margin: 0 !important;
+  font-family: var(--font-serif) !important;
+  font-size: clamp(1.4rem, 1.2rem + 0.7vw, 1.75rem) !important;
+  font-weight: 600 !important;
+  line-height: 1.22 !important;
+  letter-spacing: -0.018em !important;
+  color: var(--navy) !important;
+}
+
+/* Scorecard rating cells: four clean, square segmented controls. */
+body main .scorecard-rating {
+  gap: 0.4rem !important;
+}
+
+body main .scorecard-rating button {
+  flex: 1 1 100% !important;
+  width: 100%;
+  min-height: 32px !important;
+  height: auto !important;
+  padding: 0.28rem 0.4rem !important;
+  white-space: nowrap;
+  background: #ffffff !important;
+  border: 1px solid #d6d0c2 !important;
+  border-radius: 6px !important;
+  color: var(--navy) !important;
+  font-family: var(--font-sans) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
+  box-shadow: none !important;
+}
+
+body main .scorecard-rating button:hover {
+  background: #f7f4ec !important;
+  border-color: var(--navy) !important;
+}
+
+body main .scorecard-rating button[aria-pressed="true"] {
+  background: var(--navy) !important;
+  border-color: var(--navy) !important;
+  color: #ffffff !important;
+}
+
+body main .scorecard-table input,
+body main .scorecard-table select {
+  padding: 0.38rem 0.45rem !important;
+  font-size: 14px !important;
+  border-radius: 6px !important;
+}
+
+body main .scorecard-table .scorecard-band th {
+  padding: 0.65rem 0.75rem !important;
+  background: var(--navy-deep) !important;
+  color: #f5f1e8 !important;
+  font-family: var(--font-sans) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+}
+
+body main .choosing-scorecard-shell h1,
+body main .tool-page h1 {
+  font-weight: 600 !important;
+  letter-spacing: -0.024em !important;
+  color: var(--navy) !important;
+}
+
+body main .tool-page .section-label,
+body main .choosing-scorecard-shell .section-label {
+  color: var(--gold-dark) !important;
+}
+
+/* Chart page accents. */
+body main .data-table th,
+body main .chart-table-wrap th {
+  background: #f5f2ea !important;
+  color: var(--navy) !important;
+}
+
+/* ------------------------------------------------------------- 7. RESPONSIVE */
+
+@media (max-width: 1080px) {
+  body .primary-nav {
+    background: #fffdf9 !important;
+    border-bottom: 1px solid var(--border-strong) !important;
+    box-shadow: 0 28px 50px -24px rgba(11, 32, 54, 0.28) !important;
+    padding: 0.5rem 1.5rem 1.5rem !important;
+  }
+
+  body .primary-nav > a,
+  body .nav-dropdown-toggle {
+    min-height: 50px !important;
+    padding: 0.85rem 0 !important;
+    border-bottom: 1px solid var(--border) !important;
+    color: var(--navy) !important;
+    font-size: 14px !important;
+    letter-spacing: 0.06em !important;
+    background-size: 0 0 !important;
+  }
+
+  body .primary-nav > a[aria-current="page"],
+  body .primary-nav > a:hover,
+  body .nav-dropdown-toggle:hover,
+  body .nav-dropdown-toggle[aria-expanded="true"] {
+    color: var(--navy-deep) !important;
+  }
+
+  body .primary-nav > a[aria-current="page"] {
+    padding-left: 0.85rem !important;
+    border-left: 2px solid var(--gold-dark) !important;
+  }
+
+  body .nav-dropdown-menu {
+    background: var(--surface-alt) !important;
+    border: 1px solid var(--border) !important;
+    border-top: 0 !important;
+    border-radius: 6px !important;
+    box-shadow: none !important;
+  }
+
+  body .nav-dropdown-menu a {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    color: var(--navy) !important;
+    font-size: 14px !important;
+  }
+
+  body .nav-dropdown-menu a:hover,
+  body .nav-dropdown-menu a:focus-visible {
+    background: var(--gold-pale) !important;
+    color: var(--navy-deep) !important;
+  }
+}
+
+@media (max-width: 960px) {
+  body .brand-name {
+    font-size: 1.08rem !important;
+  }
+
+  body .brand-tag {
+    font-size: 9.5px !important;
+    letter-spacing: 0.12em !important;
+  }
+}
+
+@media (max-width: 899px) {
+  body main .home-hero .home-hero-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 2rem !important;
+  }
+
+  body main .home-hero h1 {
+    max-width: 16ch !important;
+  }
+
+  body main .home-hero-panel {
+    max-width: 34rem;
+  }
+
+  body main .about-hero .about-hero-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 1.5rem !important;
+  }
+
+  body main .about-portrait {
+    justify-self: start;
+    max-width: 168px !important;
+  }
+
+  body main .home-book .book-band {
+    grid-template-columns: 120px minmax(0, 1fr) !important;
+    gap: 1.25rem !important;
+  }
+
+  body main .home-book .book-band img {
+    width: 120px !important;
+  }
+
+  body main .home-good-life-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 720px) {
+  /* Keep scorecard fields at 16px on phones so iOS does not zoom on focus. */
+  body main .scorecard-table input,
+  body main .scorecard-table select {
+    font-size: 16px !important;
+  }
+
+  body main :is(.choosing-hero, .what-matters-hero, .page-hero):not(.audience-top) {
+    padding-top: 2.5rem !important;
+    padding-bottom: 2.35rem !important;
+  }
+
+  body main .choosing-hero.audience-top {
+    padding-top: 1.35rem !important;
+    padding-bottom: 1.3rem !important;
+  }
+
+  body main .home-hero {
+    padding-top: 2.9rem !important;
+    padding-bottom: 2.7rem !important;
+  }
+
+  body main .home-study-list {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 0 !important;
+  }
+
+  body main .home-good-life-list {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 0 !important;
+  }
+
+  body main .home-book .book-band {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  body main .home-book .book-band img {
+    width: 136px !important;
+  }
+}
+
+/* ------------------------------------------------------ 8. MOTION & PRINT */
+
+@media (prefers-reduced-motion: reduce) {
+  body main .home-audiences .audience-card,
+  body main .home-audiences .audience-card .btn::after,
+  body .btn,
+  body main .btn,
+  body .primary-nav > a,
+  body .nav-dropdown-toggle {
+    transition: none !important;
+  }
+
+  body main .home-audiences .audience-card:hover,
+  body main .home-audiences .audience-card:focus-within {
+    transform: none !important;
+  }
+
+  body main .home-audiences .audience-card:hover .btn::after {
+    transform: none !important;
+  }
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+  }
+
+  body :is(.home-hero, .choosing-hero, .what-matters-hero, .page-hero) {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #000000 !important;
+    border-bottom: 1px solid #999999 !important;
+  }
+
+  body :is(.home-hero, .choosing-hero, .what-matters-hero, .page-hero)::before,
+  body :is(.home-hero, .choosing-hero, .what-matters-hero, .page-hero)::after {
+    display: none !important;
+  }
+
+  body :is(.home-hero, .choosing-hero, .what-matters-hero, .page-hero) :is(h1, p, .section-label),
+  body main .home-hero-panel h2,
+  body main .home-hero-panel p {
+    color: #000000 !important;
+  }
+
+  body main .home-hero-panel,
+  body main .about-portrait {
+    background: #ffffff !important;
+    border-color: #999999 !important;
+    box-shadow: none !important;
+  }
+}

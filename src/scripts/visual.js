@@ -353,6 +353,19 @@
     main.appendChild(nav);
     main.classList.add('margin-outline-host');
 
+    /* Start the outline below the hero band, not over it. The lane and the
+       sticky behaviour are unchanged; only the point where the card first
+       appears moves to the reading area (measured against the hero's real
+       height, and remeasured whenever the window changes width). */
+    var positionOutline = function () {
+      var hero = main.querySelector(':scope > .home-hero, :scope > .choosing-hero, :scope > .what-matters-hero, :scope > .page-hero, :scope > section');
+      if (!hero) return;
+      var top = hero.offsetTop + hero.offsetHeight + 40;
+      main.style.setProperty('--outline-top', Math.round(top) + 'px');
+    };
+    positionOutline();
+    window.addEventListener('resize', positionOutline, { passive: true });
+
     /* The entry for the section the reader is in: the last one whose top has
        passed a line a third of the way down the window, found in one pass over
        the sections. No observers, no measuring of text, nothing to go stale. */
@@ -524,6 +537,65 @@
     }
   }
 
+  /* ---------------------------------------- 8. hero emblem plates */
+
+  /* Every masthead is a title page. In place of a folio number, which said
+     nothing about the page, a small engraved emblem sits in the right margin:
+     one bespoke line device per page, drawn stroke by stroke on arrival inside
+     a brass seal. Purely graphic, aria-hidden, and never a word of copy. */
+  var PAGE_EMBLEMS = {
+    home: '<circle cx="32" cy="15" r="4"/><path d="M32 6v3M21 10l2 3M43 10l-2 3"/><path d="M32 27c-4-3-10-4-16-3v22c6-1 12 0 16 3 4-3 10-4 16-3V24c-6-1-12 0-16 3z"/><path d="M32 27v22"/>',
+    choosing: '<circle cx="32" cy="32" r="19"/><path d="M41 23l-5 13-13 5 5-13z"/><circle cx="32" cy="32" r="2"/>',
+    'in-college': '<path d="M11 27 32 17l21 10-21 10z"/><path d="M20 31v12c0 4 5 7 12 7s12-3 12-7V31"/><path d="M50 29v14"/><circle cx="50" cy="45" r="2"/>',
+    parents: '<path d="M13 31 32 14l19 17"/><path d="M19 28v21h26V28"/><path d="M32 43c-4-3-7-5-7-8a3.5 3.5 0 0 1 7-1 3.5 3.5 0 0 1 7 1c0 3-3 5-7 8z"/>',
+    counselors: '<path d="M26 24a6 6 0 0 1 12 0"/><path d="M21 24h22l-3 5H24z"/><path d="M26 29h12v14l-3 5h-6l-3-5z"/><path d="M27 52h10"/><path d="M32 36c-2-2-2.5-3.5-2.5-5a2.5 2.5 0 0 1 5 0c0 1.5-.5 3-2.5 5z"/>',
+    faculty: '<path d="M18 49c4-15 14-25 30-32"/><path d="M25 42c6 2 15-2 21-9 2-3 3-7 2-10-6-1-12 1-18 6-5 4-8 8-5 13z"/><path d="M18 49l5-2"/>',
+    leaders: '<path d="M19 11v43"/><path d="M19 14l27 12-27 12z"/><path d="M13 54h13"/>',
+    policymakers: '<path d="M12 25 32 13l20 12z"/><path d="M17 29v18M26 29v18M38 29v18M47 29v18"/><path d="M13 47h38M10 52h44"/>',
+    understanding: '<path d="M12 18c6-2 13-1 20 3 7-4 14-5 20-3v28c-6-2-13-1-20 3-7-4-14-5-20-3z"/><path d="M32 21v28"/><path d="M19 26c3-.5 6 0 8 1M19 33c3-.5 6 0 8 1M37 27c2-1 5-1.5 8-1M37 34c2-1 5-1.5 8-1"/>',
+    'what-matters': '<circle cx="32" cy="13" r="2.5"/><path d="M32 15v37M22 52h20"/><path d="M15 22h34"/><path d="M11 34h12l-6-12zM11 34a6 6 0 0 0 12 0"/><path d="M41 34h12l-6-12zM41 34a6 6 0 0 0 12 0"/>',
+    research: '<circle cx="28" cy="28" r="13"/><path d="M38 38l12 12"/><path d="M22 33v-5M28 33v-9M34 33v-3"/>',
+    about: '<path d="M32 12c6 8 9 15 9 21 0 8-4 14-9 19-5-5-9-11-9-19 0-6 3-13 9-21z"/><path d="M32 20v24"/><circle cx="32" cy="34" r="2.5"/>',
+    privacy: '<path d="M32 12 48 18v13c0 11-7 18-16 22-9-4-16-11-16-22V18z"/><circle cx="32" cy="29" r="3"/><path d="M32 32v8"/>',
+    foundation: '<path d="M32 52V28"/><path d="M32 34c-8 0-13-5-13-12 8 0 13 4 13 12z"/><path d="M32 41c7 0 12-4 12-10-7 0-12 3-12 10z"/><path d="M19 52h26"/>'
+  };
+  var TOOL_EMBLEMS = {
+    'college-scorecard': '<rect x="14" y="16" width="36" height="32" rx="3"/><path d="M21 27l3 3 5-6M21 37l3 3 5-6"/><path d="M35 27h8M35 37h8"/>',
+    'semester-plan': '<rect x="14" y="17" width="36" height="34" rx="3"/><path d="M23 12v9M41 12v9M14 26h36"/><path d="M22 33h5v5h-5zM31 33h5v5h-5zM40 33h3v5h-3zM22 42h5v4h-5z"/>',
+    'course-self-audit': '<path d="M15 20h23M15 28h18M15 36h11"/><circle cx="38" cy="38" r="8"/><path d="M44 44l8 8"/>',
+    'leaders-checklist': '<path d="M25 11h14v6H25z"/><rect x="17" y="16" width="30" height="36" rx="3"/><path d="M23 28l3 3 5-6M23 40l3 3 5-6"/><path d="M36 28h6M36 40h6"/>',
+    'policy-brief': '<path d="M18 11h19l9 9v24H18z"/><path d="M37 11v9h9"/><path d="M25 27h14M25 33h14M25 39h8"/><circle cx="42" cy="44" r="5"/><path d="M39.5 48.5 38 56l4-2.2 4 2.2-1.5-7.5"/>'
+  };
+
+  function buildHeroPlates() {
+    var hero = document.querySelector('main > .home-hero, main > .choosing-hero, main > .what-matters-hero, main > .page-hero, main > .foundation-hero');
+    if (!hero || hero.querySelector('.hero-plate')) return;
+
+    var file = (location.pathname.split('/').pop() || 'index.html').replace(/\.html$/, '');
+    var emblem = /\/tools\//.test(location.pathname)
+      ? TOOL_EMBLEMS[file]
+      : PAGE_EMBLEMS[document.body.getAttribute('data-page') || ''];
+    if (!emblem) return;
+
+    var plate = document.createElement('div');
+    plate.className = 'hero-plate';
+    plate.setAttribute('aria-hidden', 'true');
+    var seal = document.createElement('span');
+    seal.className = 'hero-emblem';
+    seal.innerHTML = '<svg viewBox="0 0 64 64" focusable="false">' + emblem + '</svg>';
+    var shapes = seal.querySelectorAll('path, circle, rect, line, polyline, polygon');
+    Array.prototype.forEach.call(shapes, function (shape, i) {
+      shape.setAttribute('pathLength', '1');
+      shape.setAttribute('class', 'em-stroke');
+      shape.style.setProperty('--i', i);
+    });
+    var mark = document.createElement('span');
+    mark.className = 'hero-plate-mark';
+    plate.appendChild(seal);
+    plate.appendChild(mark);
+    hero.appendChild(plate);
+  }
+
   /* --------------------------------------------------------------- start */
 
   onIdle(function () {
@@ -534,5 +606,6 @@
     classifyRunins();
     buildMarginOutline();
     buildSidePanels();
+    buildHeroPlates();
   });
 })();

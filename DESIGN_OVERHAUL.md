@@ -458,3 +458,183 @@ Two plates are used twice by design: the library on Choosing and The Research, a
 ### For Rick
 
 These ten plates are placeholders chosen to prove the direction; they are not commissioned photography. Each page names one image and one crop in `src/styles/art.css`, so swapping in real photographs — the same list, same treatment — is a one-line change per page. If he would rather the site stay purely typographic, deleting `art.css` from the list in `build.js` removes the whole layer and nothing else moves.
+
+## 16. Congruence pass: one system across every page (18 December 2026)
+
+A full-site audit at 1440 and 390 (20 pages, desktop top/mid/end plus phone top) found that the art direction was strong but individual components still spoke slightly different dialects. This pass adds one final override layer, `src/styles/congruence.css` (loaded after `art.css` in `build.js`), and fixes the markup that was causing malformed rendering. No copy, number, quiz logic, tool behaviour, download or SEO output changed.
+
+### What changed
+
+- **One interior title scale.** Every interior `h1` (audience pages, guides, About, Privacy, 404, tools, foundation) is now `clamp(1.85rem, 1.32rem + 1.9vw, 2.5rem)` — 40px on desktop, 29.6px on phones. The home hero keeps its own larger display size.
+- **One hero standfirst.** All audience hero decks are Lora at `clamp(1.05rem, 0.9rem + 0.35vw, 1.15rem)` with a true 1.5 line-height (18.4px at 1440), replacing the mix of 16px Inter and 20px Lora. The legacy `main :is(p, li, …)` catch-all was overriding the size and line-height; the deck rule now wins explicitly. The policymakers fold stays inside 900px.
+- **Section headings.** Page-level `h2`s settle at 24–29.6px (end-card and panel headings 24.8px, quiz intro 28px), so chapter bars, panels and end cards read as one hierarchy.
+- **Sidebar cards.** Card titles are quiet 14px Inter uppercase labels in gold-brown (gold-light on the dark result card); the alert card keeps its Lora navy heading. Body text is 15px/1.55. The old 23px Lora uppercase titles are gone.
+- **Quiz shell.** The quiz step now fills the full 1140px card instead of leaving an empty right column; answers run the card width, and Next buttons are 44px like every other `.btn`.
+- **Hero side panels.** `.audience-top-panel` spans the full container width with the same 24.8px heading, 16px body, padding and gold top rule on every audience page that has one.
+- **Reading start and outline.** About, Privacy and Research start 40px below the hero. The "On this page" outline is positioned by `visual.js` 40px below the hero and ends 24px above the page end, so it aligns with the content start on Understanding, What Matters, Research and About instead of floating over the ink hero.
+- **End cards and lists.** Audience end sections are full-width cream cards with 24.8px headings; the Faculty end buttons sit on their own lines instead of colliding with list text; Privacy's "The short version" is boxed as the kit requires.
+- **Scorecard table.** Column widths were rebalanced so the four college selects show "Choose" in full instead of clipping to "Choos".
+- **What Matters handoff.** Chart bottom padding (68→40px) and chapter top margin (40→24px) trim the blank band between "Show as a table" and the first chapter.
+- **Markup repair.** 298 HTML entities used as attribute quotes (`class=&ldquo;…&rdquo;`) across six audience pages and five duplicate `id` attributes were corrected; the one legitimate curly-quote placeholder in the course self-audit was restored as real typographic quotes. This removed broken attributes without touching visible copy.
+
+### Verified
+
+`node build.js` exit 0; `check-text.js` all pages match; `check-layout.js` all pass (quiz fold included); `style-audit.js` passes (smallest 13.12px, measures ≤86ch, contrast 13.72:1); `run-all-checks.js` 11 run, 10 passed, 0 failed, 1 skipped (`visual-audit` needs puppeteer-core); the congruence audit across 20 pages at 1440 and 390 reports 0 script errors and 0 horizontal overflow, with every interior `h1` at 40px and all screenshots reviewed. Reduced-motion and print rules are untouched. Preview served at `http://localhost:8000` by `tools/review-server.js`.
+
+## 17. Editorial redesign: "The Evidence" (18 December 2026)
+
+Rick's feedback on the congruence pass was clear: too many leftover odd colours, don't like the filler stock images, and don't like the picture behind the main headline. This pass replaces the photo-plate art direction with one deliberate printed-report world.
+
+### What changed
+
+- **The stock plates are gone.** `art.css` is no longer in the build list in `build.js`, and the eleven placeholder WebP plates were removed from `src/assets/images/art/` and `assets/images/art/`. Hero bands are now pure typographic title pages: deep navy, a faint ledger grid of column and baseline rules, and a cropped brass seal of concentric rings in the upper right. The only photographs left on the site are Rick's portrait and the real book cover, both kept and framed on clean paper.
+- **One palette.** Warm near-white paper `#faf9f5`, deep navy `#0b2036` / `#102a43`, and a single restrained brass accent `#b0832e` (text-safe `#7a5716`, light `#e6c877` on navy). The paper grain, gold radial glows, frosted-glass hero panel, cream-to-white card gradients and yellow icon discs are all overridden in the new final layer.
+- **Header and footer.** The navy header is rebuilt around the brass rule and serif wordmark; navigation is 13px uppercase Inter with a gold underline that draws on the current page. The mobile menu opens as the same navy surface with light links, not a white panel. The footer is flat navy with a hairline brass top rule and warm-white serif title.
+- **Home cover.** Larger Lora display headline, italic serif standfirst with a short brass rule, sans lede, and a solid deep-navy "Start at the end" panel with numbered-style breaks instead of blur. Audience cards are white with a navy top rule, plain outlined icon discs, serif titles, italic serif hooks and a ruled text CTA with a moving arrow. The study band is flat navy with ruled rows; the good-life list is a ruled two-column index; the book sits on clean white with no stray bars.
+- **Interior pages.** The shared hero title scale is 44px desktop / 31px phone, serif decks at 18.4px, and a 20px brass rule kicker. Quiz cards sit 22px below the hero, with a 2px brass top rule, dark navy intro band, serif questions, square choices and a navy selected state with a brass inset bar. Buttons are crisp 6px-radius small caps with a real disabled state and a 0.97 press scale.
+- **Guides and tools.** Outline cards use a 13px sans uppercase label and align with the content start; chapter bars are white with sans numerals and serif titles. Scorecard column headers are navy caps, header inputs fit "College #N", and the rating controls are four clean stacked segments instead of circles. The Policy Brief's heading-only `.tool-card` wrappers are restored to plain headings. Tool inputs, selects and text areas share one border/focus treatment.
+- **Also fixed here:** the study headline contrast (it was being overridden back to navy on navy), the book-band pseudo-element bars and short program rule, and the quiz-to-hero spacing. The "Under the headline" note on Understanding is 16px so it passes the running-text rule.
+
+### Verified
+
+`node build.js` exit 0; `check-text.js` all pages match; `check-layout.js` all pass (quiz first answer still ends above 900px at 1440×900); `style-audit.js` passes (smallest ≥13px, measures inside 45–90 characters, 13.72:1 contrast); `run-all-checks.js` 11 run, 10 passed, 0 failed, 1 skipped (`visual-audit` needs puppeteer-core); the 20-page congruence audit at 1440 and 390 reports 0 script errors and 0 horizontal overflow. Every changed surface was reviewed in fresh screenshots: home (hero, audience grid, study, outcomes, book, footer), all seven audience openers, guides, About, Privacy, 404, scorecard, policy brief, semester plan, foundation, phone home/choosing/understanding/privacy, mobile menu open, and quiz selected state. Reduced-motion and print rules are updated for the new layer. Preview served at `http://localhost:8000` by `tools/review-server.js`.
+
+## 18. Light editorial masthead: no blue band, no circle motif (19 December 2026)
+
+Rick's feedback on the editorial redesign: the blue header band with the concentric-circle motif read as AI-generated. This pass removes both the dark hero treatment and the decorative geometry, and carries the same light paper voice through the whole no longer-blue surface.
+
+### What changed
+
+- **The heroes are paper, not navy.** Every `.home-hero`, `.choosing-hero`, `.what-matters-hero` and `.page-hero` now sits on the warm `--surface-alt` paper band with a single hairline border, navy-deep Lora titles, dark-brass kickers and ink/muted copy. The ledger grid, concentric-ring seal and radials are removed (`::before`/`::after` are `display: none`). No hero uses a background image.
+- **The site header is a light masthead.** Off-white `#fffdf9` bar with a hairline rule, navy serif wordmark, brass rule mark, dark-brass tagline, navy uppercase nav with a brass underline on hover/current. The mobile menu panel is now the same light surface with navy links and a pale brass hover tint, and the toggle is an outlined navy button.
+- **Home panel and portrait.** "Start at the end" is a white paper card with a brass top rule and navy title; the About portrait sits on a white mat with a soft navy shadow. The home figure strip returns to navy numerals and muted labels on paper; the study band loses its legacy diagonal engraved lines.
+- **Quiz intro is paper too.** The audience quiz header is now the warm surface band with a navy title and muted copy instead of a navy slab, so no large blue block remains above the quiz. The footer, scorecard table header and the small "Your result" sidebar card keep the deep navy for grounding contrast.
+- **Card rhythm.** Home audience-card titles no longer carry the legacy 55px minimum height, closing the empty gap above each hook.
+- **Emphasis on paper.** Strong/em text inside hero decks resets to navy/inherit so the What Matters "all" and similar words are readable on the light band; focus rings in headers and heroes return to the global dark-brass ring.
+
+### Verified
+
+`node build.js` exit 0; `check-text.js` all pages match; `check-layout.js` all pass; `style-audit.js` passes (smallest ≥13px, measures 45–90 characters, 13.7:1 contrast); `run-all-checks.js` 11 run, 10 passed, 0 failed, 1 skipped (`visual-audit` needs puppeteer-core). Screenshots reviewed at 1440 and 390 for home, Choosing a College, Understanding College, What Matters, About, the home study/book bands, and the open mobile menu. Reduced-motion and print still hide hero pseudo-elements and force white backgrounds. Preview served at `http://localhost:8000` by `tools/review-server.js`.
+
+## 19. "The Ledger Line" rhythm and motion theme (19 December 2026)
+
+Rick's feedback: the site reads well but feels like stacked blocks of text with no shared movement or connecting motif. This pass adds one consistent editorial motion system in a new final layer, `src/styles/rhythm.css` (loaded after `editorial.css` in `build.js`), plus a wider set of reveal targets in `ui.js`. Copy, numbers, quiz logic, tools, downloads and SEO data are untouched.
+
+### The four shared beats
+
+- **Hero thread.** Every masthead now ends in a 2px brass line (deep brass through to bright gold) that draws left-to-right across the band on arrival. It is a positioned `::after`, so it never changes layout; it is hidden in print and stopped under reduced motion.
+- **Folio marks and section numbers.** Home section titles get a short brass rule above them. About and Privacy become an indexed ledger: every numbered `h2` carries a `01 —` style brass folio mark in the same 12px sans caps as the chapter bars and home card numbers. Audience end cards, research lead-ins and heading-only tool cards get the same brass tick.
+- **Staggered arrivals.** The reveal system now covers about/privacy prose and lists, the research lead-in, audience end-card headings, home intros, the book band, the hero figure strip, the audience top panel, tool cards and section labels. Everything shares one rise-and-fade keyframe (`rhythm-rise`, 540ms), staggered per sibling by the existing script. Existing card/chapter/table animations keep their own more specific timing. Resting states are unchanged: without JavaScript, or with reduced motion, every element is simply visible.
+- **Threads and micro-motion.** The reading-progress thread is aligned directly under the 76px masthead and uses a brass gradient. The sticky header gains a quiet shadow and solid paper surface once the page scrolls. Content links draw a brass underline on hover/focus. Chapter bars nudge their title and index on hover; the open chapter keeps the brass inset bar and transitions its chevron.
+
+### Verified
+
+`node build.js` exit 0; `check-text.js` all pages match; `check-layout.js` all pass (quiz fold unchanged); `style-audit.js` passes (smallest ≥13px, measures 45–90 characters, 13.7:1 contrast); `run-all-checks.js` 11 run, 10 passed, 0 failed, 1 skipped (`visual-audit` needs puppeteer-core). Screenshots reviewed at 1440 and 390 for home, About, Privacy, the Research lead-in, an opened Understanding chapter, the Parents end card and phone About, plus a mid-animation scroll capture confirming the staggered rise. Reduced-motion and print blocks in `rhythm.css` stop the thread, marks and reveals. Preview served at `http://localhost:8000` by `tools/review-server.js`.
+
+## 20. Engraved title-page mastheads, live layout fixes and smoother arrivals (19 December 2026)
+
+Follow-up feedback: spacing, placement and overlaps still did not make sense in a few places; the top of each page should feel more interesting and extravagant in Rick's editorial voice; and elements showing on scroll felt like they simply appeared. This pass keeps the same paper/navy/brass world and adds one shared masthead treatment, fixes the live defects found by a full-page geometry and screenshot sweep, and retunes the reveal curve. Copy, numbers, quiz logic, tools, downloads and SEO data are untouched.
+
+### The engraved title page
+
+- **One masthead on every page.** The home, audience, guide, About, Privacy, 404 and Foundation heroes share an inner brass hairline frame, a faint ledger ruling confined to the right field, a soft warm upper-corner wash, and a 3px brass thread along the foot (drawn on arrival). The decoration is drawn on `::before`/`::after`, so it never changes layout; print hides it and reduced motion stops the thread.
+- **Ghosted folio numerals.** `visual.js` appends an aria-hidden folio plate to each masthead — a large outlined Lora numeral (chapter pages 02–13, tools T1–T5, home 01, Foundation 15) with a short rule and brass lozenge under it. It is hidden where the hero owns its right column (home panel, About portrait, Understanding note) and below 1100px so it can never collide with copy.
+- **Choreographed hero entrance.** Label, title, deck, plate and (where present) panel or figure strip rise in a 40–630ms cascade under one long ease-out curve, on every hero including the compact audience openers. Transforms only, so the measured quiz fold is unchanged.
+- **About** gets a larger display title and a 262px framed portrait with an offset brass rule; **Understanding** moves its “Under the headline” shortcut into a quiet margin note aligned to the deck on wide screens and an intentional bordered note on phones; **Foundation** joins the same masthead baselines.
+
+### Live defects fixed
+
+- **404 deck invisible.** The old light-on-navy tint survived because the shared deck rule targeted `.page-hero > .container > p` while the 404 hero uses `.reading`. The deck now reads as 18.4px ink serif on paper with a real button gap.
+- **Tool pages had no masthead.** All five tools (scorecard, semester plan, course self-audit, leaders checklist, policy brief) now open with the shared compact title-page hero including the back link, label and title; their content moved onto the site's 1140px container (previously a 1000px sheet centred at x=220) and the oversized gap under the hero was closed.
+- **Scorecard phone controls.** The selected college tab inherited navy text on its navy fill, making the label invisible; it now uses cream text on navy with crisp 6px corners, and the active college column gets half the sheet with a full-width name field so it is no longer clipped.
+
+### Smoother reveal
+
+- Reveal targets now trigger slightly earlier (`rootMargin -9%`, `threshold 0.01`) and settle over `820ms` on `cubic-bezier(0.16, 1, 0.3, 1)` with a 26px rise and a 0.992 settle; cards use their own 800ms/24px curve and table rows a 560ms fade-lift. Sibling stagger is 70ms capped at six. The common rise covers chapter prose, privacy lists, tool intros and more reading-column blocks.
+- Content inside a closed pull-down registers when the chapter opens instead of being skipped, so an opened chapter settles in as a run under the same curve.
+
+### Verified
+
+`node build.js` exit 0; `check-text.js` all pages match; `check-layout.js` all pass (quiz first answer still ends above 900px at 1440×900); `style-audit.js` passes (smallest 13px, measures inside 45–90 characters, 13.7:1 contrast); `run-all-checks.js` green (see below). Live sweep of all 20 pages at 1440 and 390: 0 horizontal overflow, 0 script errors, 0 plate/copy collisions. A non-reduced-motion scroll test across eight pages confirmed every reveal target ends fully visible, and an opened chapter reveals all body blocks. Screenshots reviewed: Choosing, Understanding (two-column note), About, 404, Privacy, What Matters, home sections and footer, tool heroes, scorecard desktop/phone, and phone Choosing/Understanding/About/404. Preview served at `http://localhost:8000`.
+
+## 21. Bespoke hero emblems in place of folio numbers (19 December 2026)
+
+Feedback: the page numbers in the masthead did not mean anything. The numbered folio plate is removed and replaced by one engraved emblem per page, set in a ringed brass seal with `pathLength`-normalised strokes that draw themselves in sequence on arrival, a slow dashed orbit around the seal, and the existing rule-and-lozenge beneath. All shapes are inline SVG built by `visual.js`, aria-hidden, with no words added; copy, numbers, quiz logic, tools, downloads and SEO data are untouched.
+
+### Emblems
+
+- **Pages:** home — book and rising sun; choosing — compass rose; in-college — campus arch; parents — house with heart; counselors — lantern; faculty — quill; leaders — pennant; policymakers — columned hall; understanding — key; what-matters — balance scales; research — magnifier over a chart; about — pen nib; privacy — shield and keyhole; foundation — sapling. **Tools:** scorecard — ticked card; semester plan — calendar; course self-audit — list and magnifier; leaders checklist — clipboard; policy brief — sealed document.
+- **Motion:** the seal plate enters on the existing 1100ms ease-out, then each stroke draws over 720ms starting at 430ms with a 65ms step per shape; the outer dashed ring turns once every 64s. Reduced motion sets `stroke-dashoffset: 0` and stops both animations; print hides the plate; below 1100px and on heroes that own their right column the plate stays hidden.
+- Files touched: `src/scripts/visual.js` (replaces `PAGE_FOLIOS`/`TOOL_FOLIOS` with `PAGE_EMBLEMS`/`TOOL_EMBLEMS` and `buildHeroPlates`), `src/styles/rhythm.css` (`.hero-emblem`, orbit, draw keyframes, reduced-motion/print entries).
+
+### Verified
+
+`node build.js` exit 0; `check-text.js` all pages match; `check-layout.js` all pass; `artifacts/design/style-audit.js` passes; `run-all-checks.js` 11 run, 10 passed, 0 failed, 1 skipped (`visual-audit` needs puppeteer-core). Live check of 19 pages at 1440: every plate present, 0 copy collisions, 0 horizontal overflow, strokes end at offset 0 with no console errors; phone (390) hides the plate. Screenshots reviewed for Choosing, Parents, Counselors, Policymakers, What Matters, Foundation, scorecard and policy brief; normal-motion run confirms mid-draw state at 180ms and finished emblem at 2.4s. Preview served at `http://localhost:8000`.
+
+## 22. Quiz card, emblems and a smoother scroll fade (19 December 2026)
+
+Feedback: the quiz section's colouring and placement felt off, a few of the masthead emblems did not read, and content appearing on scroll felt glitchy rather than like a smooth fade. All changes are CSS and decorative script only; copy, numbers, quiz logic, tools, downloads and SEO data are untouched.
+
+### Quiz card
+
+- **Centred measure.** The audience quiz shell ran the full 1140px while its question and answers stopped at 864px, leaving an empty column inside the card. The shell is now `max-width: 56rem`, centred, and the form, answer list, results and result panels all fill it edge to edge.
+- **One surface, warm states.** The checked answer's cold blue tint is gone; checked is warm gold-pale with a navy border and brass inset, hover is a quiet warm wash, the progress track is a warm hairline with a brass gradient fill, and the disabled Next button is a readable muted beige. The nested bordered result cards (`result-card`, `choosing-result`) are flattened onto the card and the result kicker/headings take the editorial serif scale. Vertical padding above the first answer was tightened so every page, including Policymakers, still shows the first answer above 900px at 1440×900.
+- **Skip link** is now a full-width quiet footer strip inside the card instead of a stray link under the buttons.
+
+### Emblems
+
+- Redrawn the ambiguous devices: **in-college** arch → graduation cap; **college-leaders** flag with dot → triangular pennant; **understanding** key → open book; **policy-brief** document with hole → document with a ribbon seal. The rest keep their symbols (compass, house and heart, lantern, quill, columned hall, scales, magnifier and chart, shield and keyhole, sapling, ticked card, calendar, list and magnifier, clipboard).
+
+### Scroll reveal
+
+- **No more flash-then-fade.** Reveals used to fire only after an element was already 9% inside the viewport, and nothing held it hidden beforehand, so text could appear, jump to transparent and fade again. Prepared targets are now held at `opacity: 0` until their beat, and the observer pre-triggers 12% below the fold; anything already on screen at load is left still.
+- **Faster, gentler motion.** Shared fade is 680ms on `cubic-bezier(0.22, 0.61, 0.36, 1)` with a 12px lift (no scale), cards 700ms/14px, rows a 500ms pure fade, and sibling stagger 45ms capped at five.
+- **Fast-scroll safety.** A passive rAF-throttled scroll sweep reveals any pending block that reached or passed the viewport between observer frames (skipping content inside closed chapters until they open), so a quick flick can never leave a block stuck invisible. Reduced motion adds no targets at all; print forces all targets visible.
+
+### Verified
+
+`node build.js` exit 0; `check-text.js` all pages match; `check-layout.js` all pass (Policymakers first answer ends at 890px); `style-audit.js` passes (smallest 13px, measures 45–90, 13.7:1 contrast); `run-all-checks.js` green. Live checks: quiz question, selected and result states at 1440 and phone 390 with 0 horizontal overflow; reveal sweep across Choosing, In College, Parents, The Research and About shows 0 invisible revealed blocks, opened chapters reveal all children, reduced motion adds 0 targets, mid-fade opacity sampled at 0.82 while still below the fold; emblem screenshots reviewed for redesigned devices. Preview served at `http://localhost:8000`.
+
+## 23. Masthead, Perspectives panel and full responsive sweep (19 December 2026)
+
+Feedback: scrolling still showed odd overlaps around the top bar outline, and the Perspectives panel popped out in the wrong place. This pass fixes the masthead/nav geometry, then sweeps every route from 1920px down to 320px using the global motion, layout-shift, viewport-audit and accessibility checks. Copy, numbers, quiz logic, tools, downloads and SEO data are untouched.
+
+### Masthead and Perspectives panel
+
+- **Dropdown anchored correctly.** The menu's entrance keyframe ended at `transform: none`, which cancelled its `translateX(-50%)`; the panel therefore started at the trigger's left edge and its top crossed the 77px masthead border. It is now centred on the Perspectives toggle, starts 7.7px below the masthead (top 84.7px), and unrolls in 220ms with a solid `clip-path` reveal plus a 5px lift and 0.985 scale, so the headline behind never ghosts through it. The shadow returns when the 220ms animation ends.
+- **Progress line off the border.** `--header-h` is corrected to 77px (76px masthead content + 1px border); the reading-progress thread now starts at y=77, has a transparent track (so no stray full-width outline sits under the bar) and z-index 49 so an open menu covers it instead of being crossed by it. `scroll-padding-top` is 93px to match.
+- **Desktop nav at 1081–1160px.** The five links previously ran 10–65px past the right edge just above the 1080px collapse point. The brand name, brand gap and nav gap tighten in that band, giving ~20px of clearance at 1081px; no horizontal overflow at any tested width.
+- **Small-screen menu.** On screens at or below 1080px the panel starts at y=77 (one pixel below the header's padding box) and gets `max-height: calc(100dvh - 77px)` with internal scrolling, so the last links are reachable on 320×568 phones and 844×390 landscape. Dropdown animation is off there, and reduced motion turns off both the desktop unroll and chevron rotation.
+- **Keyboard Escape.** Closing the desktop menu from a focused link now returns focus to the Perspectives button instead of dropping it on `<body>`.
+
+### Sweep fixes
+
+- **About at 320px.** The uppercase email button's unbreakable address pushed 10px past the viewport (`scrollWidth` 330 vs 320). At 420px and below, button labels may wrap anywhere and are capped to 100% width; the button now sits at x=24–296.
+- **Route/width audit.** All 18 built routes were checked at 1920, 1440, 1160, 1140, 1100, 1081, 1080, 960, 760, 390 and 320px: 0 pages scroll sideways. Navigation geometry was measured at 1440, 1160, 1140, 1100, 1085 and 1081px; mobile states were checked at 390×844, 320×568, 844×390 and 1080×900.
+
+### Verified
+
+`node build.js` exit 0; `check-text.js` all pages match; `check-layout.js` all pass (Policymakers first answer ends at 890px); `style-audit.js` passes (smallest 13px, measures 45–90, 13.7:1 contrast); `run-all-checks.js` 11 run, 10 passed, 0 failed, 1 skipped (`visual-audit` needs puppeteer-core). Live browser checks: menu centred to the pixel, solid at 40ms/110ms/370ms, 77px header → 84.7px menu gap, progress at y=77 with transparent track, Escape focus return, outside-click close, reduced-motion animation `none`, mobile last link visible after internal scroll (320×568 and 844×390), About button contained at 320px, reveal sweep green across five pages. Screenshots reviewed for the open menu, scrolled masthead, 1081px nav, phone menu and the fixed About button. Preview served at `http://localhost:8000`.
+
+## 24. Quiz-flow fixes and Revision 6 FixUp verification (20 December 2026)
+
+Follow-ups from §23 plus a full cross-check against the latest FixUp kit in `FixUpDec13:26/WCIRF_AI_Build_Kit_Revision6_v2`.
+
+### FixUp parity
+
+- `_kit/pages/` and the kit's `pages/` are identical; `_kit/checks/check-layout.js` is identical, and `_kit/checks/check-text.js` carries the earlier parser fix for bracketed `[field]`/`[sample]` markers and the timeline label (the kit's unmodified script flags only those Markdown marker artifacts and placeholder instructions, not missing copy).
+- `check-text.js`: all 14 page groups PASS (1,992 sentences exact, 0 changed/missing/extra). `check-layout.js`: all pass. `seo-audit`: 107 PASS, 0 FAIL (all titles/descriptions match the page files' Browser title and Search description lines). Header and footer match `02_SHARED_ELEMENTS.md`.
+- Step 39 figures: `87.5`, `88.45`, `Ibid`, `Fortune 100` appear in no built page; `55 to 65` appears only on What Matters in College and The Research. All six take-away PDFs are present in `downloads/`.
+- **Privacy effective date:** the page file and wireframe 13 both show "Effective [date of publication]." under the headline; the built page had omitted it because the text check skips standalone italic lines. It is now rendered visibly under the h1 as `<p class="privacy-effective"><em>Effective [date of publication].</em></p>`.
+
+### Quiz-flow defects found and fixed
+
+- **Copy feedback on Choosing and Counselors.** `setToolStatus` in `src/scripts/ui.js` only searched inside `.result-tools`, so quizzes using `.result-actions` (Choosing) got no status at all, and the copy handler's scope list omitted `.counselors-result`, so its Copy button silently did nothing. The status helper now walks up to the nearest ancestor containing `.result-tool-status`, and the scope selector includes `.counselors-result`.
+- **Share links on College Leaders and Policymakers.** The shared Share handler expected a scalar `saved.outcome`/`saved.result`, but these quizzes store `{ results: [...] }`; Share always reported "Take the quiz once…". It now joins array results with `|` to match the pages' `#result=a|b` reopening logic.
+- **Counselors restored result Share.** On a return visit the restored-result Share handler copied the link but did not update the address hash; it now calls `history.replaceState` like the fresh-result handler.
+
+### Verified
+
+- `node build.js` exit 0; `check-text.js` all pages match; `check-layout.js` all pass; `style-audit.js` passes (smallest 13px, measure 45–90, 13.7:1 contrast); `run-all-checks.js` 11 run, 10 passed, 0 failed, 1 skipped (`visual-audit` needs puppeteer-core).
+- All seven quizzes driven end-to-end in Playwright: Choosing, In College, Parents, Counselors, Faculty, College Leaders and Policymakers each reach a result, survive reload, Copy reports "Copied.", Share produces a `#result=` link that reopens the same result in a fresh browser context, and Retake clears the result and shows the first question again — 0 script/console errors.
+- All 19 built routes checked at 1440×900 and 390×844: 0 horizontal overflow, one h1 each, no broken images, 0 script errors; screenshots reviewed for the interior pages (Understanding College, What Matters, The Research, About, Privacy, 404 and all five tool pages) at both widths.

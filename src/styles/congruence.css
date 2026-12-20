@@ -1,0 +1,516 @@
+/* ==========================================================================
+   CONGRUENCE PASS — one component system on every page (18 December 2026)
+
+   A full measured review of the built site at 1440, 768 and 390 found the
+   same components carrying different sizes from page to page, and three
+   layout defects that no single page owned:
+
+     - Sidebar card titles fell to a legacy heading catch-all and rendered at
+       23px Lora uppercase, so every sidebar read like a row of headlines.
+     - The audience quiz shell spanned 1140px while its step was capped at
+       864px, leaving an empty column inside the card; the hero side panel sat
+       736px wide on the left of an otherwise empty 1140px row.
+     - The long-read "On this page" outline began at the top of <main> and
+       floated over the ink hero, crossing the hero/body seam.
+
+   This layer is loaded last. It keeps every token, copy word and check in
+   place and sets one scale for interior titles, hero decks, section headings,
+   panels, quiz cards, sidebar cards and end-of-page actions. It is CSS only,
+   apart from the small outline offset in src/scripts/visual.js.
+   ========================================================================== */
+
+/* ------------------------------------------------------------ 1. TITLE SCALE */
+
+/* One interior page title on every tab. The home cover keeps its own display
+   size; the seven audience heroes, the guides, About, Privacy, the 404 and the
+   five tools now share one clamp (40px at 1440, 30px on a phone). The
+   audience clamp is unchanged at desktop width, so the quiz fold does not
+   move. */
+body main .choosing-hero h1,
+body main .what-matters-hero h1,
+body main .about-hero h1,
+body main .page-hero h1,
+body main .foundation-hero h1,
+body main .tool-page h1,
+body main .choosing-scorecard-shell h1 {
+  font-family: var(--font-serif);
+  font-size: clamp(1.85rem, 1.32rem + 1.9vw, 2.5rem) !important;
+  font-weight: 700;
+  line-height: 1.1 !important;
+  letter-spacing: -0.022em;
+}
+
+/* --------------------------------------------------------- 2. HERO STANDfirst */
+
+/* Every interior hero introduces itself the same way: serif deck, same size,
+   same measure, same colour. Choosing used to be serif and the other six sans;
+   the guides were 20px while the audience pages were 16px. */
+body main .choosing-hero .audience-top-copy > p,
+body main .choosing-hero .audience-top-copy > .lede,
+body main .choosing-hero > .container > .lede,
+body main .research-hero > .container > .lede,
+body main .understanding-hero > .container > .lede,
+body main .what-matters-hero > .container > .lede,
+body main .what-matters-hero > .container > p.lede {
+  max-width: 46rem;
+  margin: 1rem 0 0;
+  padding-top: 0;
+  border-top: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.05rem, 0.9rem + 0.35vw, 1.15rem) !important;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1.5 !important;
+  letter-spacing: 0;
+  color: #eef2f8;
+}
+
+/* What Matters carries a method note in its hero. It is guidance, not a
+   second deck, so it takes the interface voice and a quiet top rule. */
+body main .what-matters-hero > .container > p:not(.lede) {
+  max-width: 68ch;
+  margin: 1.1rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(231, 204, 123, 0.28);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  color: var(--muted-inverse);
+}
+
+/* ------------------------------------------------------- 3. SECTION HEADINGS */
+
+/* One page-section step (29.6px at 1440) for the head of every section on the
+   home, the guides, About and Privacy. */
+body main .home-section > .container > h2,
+body main .chart-section .wide > h2,
+body main .about-section > h2,
+body main .privacy-section > h2,
+body main .reading-body .research-section > h2,
+body main .reading-body .understanding-section > h2,
+body main .findings-body .choosing-section > h2 {
+  font-family: var(--font-serif);
+  font-size: clamp(1.5rem, 1.28rem + 0.7vw, 1.85rem) !important;
+  line-height: 1.22 !important;
+  letter-spacing: -0.016em;
+  color: var(--navy);
+}
+
+/* Sections that hold the tabbed content (the five moves, the five practices)
+   are content sections, not cards; their title sits one step above chapters. */
+body main .audience-main .choosing-section > h2 {
+  font-family: var(--font-serif);
+  font-size: clamp(1.5rem, 1.28rem + 0.7vw, 1.85rem) !important;
+  line-height: 1.22 !important;
+  letter-spacing: -0.016em;
+  max-width: none;
+  color: var(--navy);
+}
+
+/* Tool section headings keep a working, one-step-down hierarchy below the
+   page title. */
+body main .tool-page .container h2,
+body main .choosing-scorecard-shell h2 {
+  font-size: clamp(1.3rem, 1.15rem + 0.5vw, 1.55rem) !important;
+  line-height: 1.28 !important;
+  letter-spacing: -0.01em;
+}
+
+/* -------------------------------------------------------------- 4. QUIZ CARD */
+
+/* The quiz card and its step are one measure now. Before, the card ran the
+   full 1140px while the step stopped at 864px, leaving an empty right column
+   inside the card. Intro prose keeps the reading measure; the question, the
+   progress rail, the answers and the Next button use the whole card. */
+body main .audience-quiz-section {
+  padding-bottom: 1.5rem !important;
+}
+
+body main .audience-quiz-shell [data-quiz-app],
+body main .audience-quiz-shell [data-check-app],
+body main .audience-quiz-shell [data-parents-quiz],
+body main .audience-quiz-shell [data-counselors-quiz],
+body main .audience-quiz-shell [data-faculty-quiz],
+body main .audience-quiz-shell [data-leaders-quiz],
+body main .audience-quiz-shell [data-policymakers-quiz],
+body main .audience-quiz-shell .quiz-progress,
+body main .audience-quiz-shell .quiz-choice-list {
+  max-width: none !important;
+  width: 100% !important;
+}
+
+body main .audience-quiz-shell .quiz-intro > * {
+  max-width: 68ch;
+}
+
+body main .audience-quiz-shell > .quiz-intro h2 {
+  font-size: clamp(1.4rem, 1.25rem + 0.6vw, 1.75rem) !important;
+  line-height: 1.2 !important;
+}
+
+body main .audience-quiz-shell .quiz-question,
+body main .audience-quiz-shell .quiz-instruction {
+  max-width: 68ch;
+}
+
+body main .audience-quiz-shell .quiz-nav .btn {
+  min-height: 44px;
+}
+
+/* --------------------------------------------------------- 5. HERO SIDE PANELS */
+
+/* "Does a famous name matter?", "What about getting a job?" and "Two things
+   to know first" are one component now: a full-width paper card with the same
+   gold top rule, the same padding and the same heading step on all three
+   pages. The old rule left them 736px wide on the left of an empty row. */
+body main .audience-note-section {
+  padding: 0 0 1.5rem !important;
+}
+
+body main .audience-note-section > .container {
+  display: block !important;
+  max-width: var(--container);
+}
+
+body main .audience-note-section .audience-top-panel {
+  max-width: none;
+  width: 100%;
+  margin: 0;
+  padding: clamp(1.25rem, 2vw, 1.6rem) clamp(1.35rem, 2.2vw, 1.8rem);
+  background: #fff;
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--gold);
+  border-radius: var(--radius);
+  box-shadow: var(--lift-1);
+}
+
+body main .audience-top-panel h2,
+body main .audience-top-panel h3 {
+  margin: 0 0 0.55rem;
+  font-family: var(--font-serif);
+  font-size: clamp(1.3rem, 1.15rem + 0.55vw, 1.55rem) !important;
+  font-weight: 700;
+  line-height: 1.24 !important;
+  letter-spacing: -0.012em;
+  text-transform: none;
+  color: var(--navy);
+}
+
+body main .audience-top-panel p,
+body main .audience-top-panel li {
+  max-width: 68ch;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+body main .audience-top-panel ul {
+  margin: 0.6rem 0 0;
+  padding-left: 1.15rem;
+}
+
+body main .audience-top-panel li + li {
+  margin-top: 0.45rem;
+}
+
+body main .audience-top-panel .pull-quote {
+  max-width: 68ch;
+  margin: 1.1rem 0 0;
+}
+
+/* --------------------------------------------------------- 6. SIDEBAR CARDS */
+
+/* The legacy heading catch-all set every sidebar title at 23px Lora gold
+   uppercase. A sidebar label is a label: small, tracked, sans, gold-ink. The
+   In College alert card is the one sidebar card that carries an article, so
+   its heading stays a readable serif title. */
+body main .audience-sidebar .sidebar-card,
+body main .reading-body .research-sidebar .sidebar-card {
+  padding: 1.2rem 1.3rem;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--lift-1);
+}
+
+body main .audience-sidebar .sidebar-card > :is(h2, h3),
+body main .reading-body .research-sidebar .sidebar-card > h2 {
+  margin: 0 0 0.5rem;
+  padding: 0;
+  border: 0;
+  font-family: var(--font-sans) !important;
+  font-size: var(--text-xs) !important;
+  font-weight: 700 !important;
+  line-height: 1.4 !important;
+  letter-spacing: 0.11em !important;
+  text-transform: uppercase !important;
+  color: var(--gold-text) !important;
+}
+
+body main .audience-sidebar .sidebar-card p,
+body main .audience-sidebar .sidebar-card li,
+body main .reading-body .research-sidebar .sidebar-card p {
+  margin: 0 0 0.45rem;
+  color: var(--muted);
+  font-size: 0.95rem !important;
+  line-height: 1.55 !important;
+}
+
+body main .audience-sidebar .sidebar-card p:last-child {
+  margin-bottom: 0;
+}
+
+body main .audience-sidebar .sidebar-card ul {
+  margin: 0;
+  padding-left: 1.05rem;
+}
+
+body main .audience-sidebar .sidebar-card li + li {
+  margin-top: 0.35rem;
+}
+
+body main .audience-sidebar .sidebar-card a,
+body main .reading-body .research-sidebar .sidebar-card a {
+  color: var(--navy);
+  text-decoration-color: rgba(200, 161, 58, 0.65);
+  text-underline-offset: 2px;
+}
+
+body main .audience-sidebar .sidebar-card a:hover,
+body main .reading-body .research-sidebar .sidebar-card a:hover {
+  color: var(--gold-dark);
+}
+
+/* Your result: the one dark card in the stack. */
+body main .audience-sidebar .sidebar-card[data-sidebar-result] {
+  background: var(--navy-deep);
+  border-color: var(--navy-deep);
+  color: var(--ink-inverse);
+}
+
+body main .audience-sidebar .sidebar-card[data-sidebar-result] > :is(h2, h3) {
+  color: var(--gold-bright) !important;
+}
+
+body main .audience-sidebar .sidebar-card[data-sidebar-result] p,
+body main .audience-sidebar .sidebar-card[data-sidebar-result] li {
+  color: var(--ink-inverse);
+}
+
+body main .audience-sidebar .sidebar-card[data-sidebar-result] a {
+  color: #fff;
+  text-decoration-color: var(--gold);
+}
+
+body main .audience-sidebar .sidebar-card[data-sidebar-result] a:hover {
+  color: var(--gold-bright);
+}
+
+/* The alert card in the In College sidebar. */
+body main .audience-sidebar .sidebar-card--alert {
+  background: #fffdf7;
+  border-top: 3px solid var(--gold);
+}
+
+body main .audience-sidebar .sidebar-card--alert > h3 {
+  margin: 0 0 0.55rem;
+  font-family: var(--font-serif) !important;
+  font-size: 1.05rem !important;
+  font-weight: 700 !important;
+  line-height: 1.32 !important;
+  letter-spacing: -0.01em !important;
+  text-transform: none !important;
+  color: var(--navy) !important;
+}
+
+body main .audience-sidebar .sidebar-card--alert ol {
+  margin: 0.5rem 0 0;
+  padding-left: 1.15rem;
+}
+
+body main .audience-sidebar .sidebar-card--alert li {
+  margin-top: 0.45rem;
+}
+
+/* ----------------------------------------------------------- 7. END CARDS */
+
+/* The action at the foot of an audience page ("Your College Scorecard", "Take
+   it with you", "The counselor kit", the plan, the generator) is a paper card
+   in the same family as the chapters above it, not a cream band at a different
+   heading size. Buttons inside list items sit on their own line. */
+body main .audience-main > .choosing-section:last-of-type,
+body main .audience-main > .choosing-section[data-all-five] {
+  margin: 0 0 0.9rem;
+  padding: 1.35rem 1.5rem 1.45rem;
+  background: #fff !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius);
+  box-shadow: var(--lift-1);
+}
+
+body main .audience-main > .choosing-section:last-of-type > h2,
+body main .audience-main > .choosing-section[data-all-five] > h2 {
+  margin: 0 0 0.6rem;
+  max-width: none;
+  font-size: clamp(1.35rem, 1.2rem + 0.45vw, 1.55rem) !important;
+  line-height: 1.28 !important;
+  color: var(--navy);
+}
+
+body main .audience-main > .choosing-section:last-of-type > p,
+body main .audience-main > .choosing-section[data-all-five] > p,
+body main .audience-main > .choosing-section:last-of-type > ul,
+body main .audience-main > .choosing-section:last-of-type > ol,
+body main .audience-main > .choosing-section[data-all-five] > ul,
+body main .audience-main > .choosing-section[data-all-five] > ol {
+  max-width: 68ch;
+  margin: 0.55rem 0;
+}
+
+body main .audience-main > .choosing-section:last-of-type li + li,
+body main .audience-main > .choosing-section[data-all-five] li + li {
+  margin-top: 0.55rem;
+}
+
+body main .audience-main li > .btn {
+  display: block;
+  width: fit-content;
+  margin-top: 0.7rem;
+}
+
+body main .audience-main .choosing-section .choosing-get-card {
+  display: inline-block;
+  width: auto;
+  margin-top: 0.9rem;
+  padding: 0.6rem 1rem;
+  background: #fff;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  box-shadow: none;
+  color: var(--navy);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+body main .audience-main .choosing-section .choosing-get-card:hover {
+  border-color: var(--navy);
+}
+
+body main .audience-main > p:last-child {
+  margin: 1.4rem 0 0;
+  padding-top: 1.4rem;
+  border-top: 1px solid var(--border);
+}
+
+/* --------------------------------------------------- 8. READING STARTS */
+
+/* One distance between the hero and the first line of reading on About,
+   Privacy, The Research and the guides. */
+body main .reading-body.about-body,
+body main .reading-body.privacy-body,
+body main .reading-body.research-body {
+  padding-top: 40px !important;
+}
+
+/* What Matters: tighten the chart-to-findings handoff */
+body[data-page="what-matters"] main .chart-section {
+  padding-bottom: 40px !important;
+}
+
+body[data-page="what-matters"] main .chapter-section {
+  margin-top: 24px !important;
+}
+
+body main .research-body > .research-sidebar {
+  margin-top: 0 !important;
+}
+
+body main .margin-outline-host .reading-body > .chapter-section:first-of-type,
+body main .margin-outline-host .reading-body > .research-sidebar:first-child {
+  margin-top: 0 !important;
+}
+
+/* The guide outline lives in the right lane, starting below the hero rather
+   than floating over it. src/scripts/visual.js sets --outline-top. */
+@media (min-width: 1180px) {
+  .margin-outline {
+    top: var(--outline-top, 0px);
+    bottom: 1.5rem;
+  }
+}
+
+/* --------------------------------------------------------- 9. PRIVACY SUMMARY */
+
+/* The kit asks for the short version in a shaded box at the top of Privacy. */
+body main .privacy-body > .privacy-section:first-child {
+  margin: 0 0 1.25rem;
+  padding: 1.35rem 1.5rem 1.3rem;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--gold);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--lift-1);
+}
+
+body main .privacy-body > .privacy-section:first-child > h2 {
+  margin: 0 0 0.6rem;
+  font-size: 1.35rem !important;
+  line-height: 1.25 !important;
+}
+
+body main .privacy-body > .privacy-section:first-child ul {
+  margin: 0;
+}
+
+body main .privacy-body > .privacy-section:first-child li + li {
+  margin-top: 0.4rem;
+}
+
+/* ------------------------------------------------------------- 10. TOOLS */
+
+/* Five tool pages, one sheet: same container, same title, same section step. */
+body main .tool-page .container,
+body main .choosing-section.choosing-scorecard-section > .container {
+  max-width: 1000px;
+}
+
+/* The scorecard is a table tool; its college columns have to fit "Choose".
+   The old 30/24/11.5% split left the selects about 76px wide and clipped
+   their own label. Wider answer columns, slightly tighter cells. */
+body main .scorecard-table {
+  min-width: 940px;
+}
+
+body main .scorecard-table thead th:first-child {
+  width: 26%;
+}
+
+body main .scorecard-table thead th:nth-child(2) {
+  width: 22%;
+}
+
+body main .scorecard-table thead th[data-scorecard-col] {
+  width: 13%;
+}
+
+body main .scorecard-table th,
+body main .scorecard-table td {
+  padding: 0.6rem 0.55rem;
+}
+
+body main .scorecard-table select,
+body main .scorecard-table input {
+  padding: 0.35rem 0.4rem;
+  font-size: 0.82rem;
+}
+
+/* ------------------------------------------------------- 11. REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+  body main .audience-sidebar .sidebar-card a,
+  body main .audience-main .choosing-section .choosing-get-card {
+    transition: none;
+  }
+}

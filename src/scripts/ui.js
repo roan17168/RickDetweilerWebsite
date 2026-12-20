@@ -61,6 +61,7 @@
 
   document.addEventListener('keydown', function (event) {
     if (event.key !== 'Escape') return;
+    var focusInMenu = dropMenu && dropMenu.contains(document.activeElement);
     closeDropdown();
     if (nav && nav.classList.contains('is-open')) {
       nav.classList.remove('is-open');
@@ -69,7 +70,11 @@
         toggle.setAttribute('aria-label', 'Open menu');
         toggle.focus();
       }
+      return;
     }
+    /* Closing with Escape from inside the menu returns focus to its button
+       instead of dropping it onto the document body. */
+    if (focusInMenu && dropToggle) dropToggle.focus();
   });
 
   document.querySelectorAll('[data-unbuilt]').forEach(function (link) {
@@ -109,27 +114,79 @@
       /* Added in the movement pass: the cards, pull-outs and table rows that
          carry most of the reading below the fold. */
       '.sidebar-card', '.pullout', '.callout', '.fact-box', '.timeline li',
-      '.chapter', '.data-table tbody tr'
+      '.chapter', '.data-table tbody tr',
+      /* The rhythm pass: every prose block and panel joins the same arrival. */
+      '.about-section > *', '.privacy-section > *', '.research-lead > *',
+      '.reading-body > p', '.choosing-section > h2', '.choosing-section > .container > h2',
+      '.home-audiences-intro', '.home-outcomes-intro', '.home-study-links', '.home-program-line',
+      '.hero-figures li', '.audience-top-panel', '.book-band',
+      '.tool-card', '.tool-page .section-label',
+      /* The title-page pass: prose inside chapters and the remaining tool
+         and reading-column blocks join the same eased arrival. */
+      '.chapter-body > p', '.chapter-body > ul', '.chapter-body > ol', '.chapter-body > h3',
+      '.chapter-body > blockquote', '.chapter-body > .tool-questions', '.chapter-body > .chart-table-wrap',
+      '.tool-page > .container > p', '.choosing-section > p', '.research-section > p',
+      '.reading-body > ul', '.reading-body > ol', '.privacy-body > section > p',
+      '.privacy-body > section > ul', '.foundation-section > *'
     ].join(','));
 
     if (revealTargets.length) {
+      /* Start the reveal while the element is still below the fold, so the
+         fade is already underway by the time it enters the screen. A
+         negative bottom margin (the old setting) fired only once the element
+         was already visible, which made text flash on, jump back to
+         transparent and fade again. */
+      var pending = [];
       var revealObserver = new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
-          if (!entry.isIntersecting) return;
-          entry.target.classList.add('reveal-in');
-          revealObserver.unobserve(entry.target);
+          if (entry.isIntersecting) reveal(entry.target);
         });
-      }, { rootMargin: '0px 0px -6% 0px', threshold: 0.06 });
+      }, { rootMargin: '0px 0px 12% 0px', threshold: 0.01 });
+
+      var reveal = function (node) {
+        if (node.classList.contains('reveal-in')) return;
+        node.classList.add('reveal-in');
+        revealObserver.unobserve(node);
+        var at = pending.indexOf(node);
+        if (at !== -1) pending.splice(at, 1);
+      };
+
+      /* A fast flick can carry a block past the pre-trigger line between
+         frames, so the observer never reports it; without this sweep it would
+         stay held at opacity 0 until the reader scrolled back up. Any pending
+         block that has reached the viewport (or been passed) is revealed. */
+      var sweepQueued = false;
+      var sweep = function () {
+        sweepQueued = false;
+        for (var i = pending.length - 1; i >= 0; i--) {
+          var node = pending[i];
+          if (!node.isConnected) {
+            pending.splice(i, 1);
+            continue;
+          }
+          if (node.closest && node.closest('details:not([open])')) continue;
+          var rect = node.getBoundingClientRect();
+          if (rect.top < window.innerHeight * 1.12 || rect.bottom < 0) reveal(node);
+        }
+      };
+      var onSweep = function () {
+        if (sweepQueued) return;
+        sweepQueued = true;
+        window.requestAnimationFrame(sweep);
+      };
+      window.addEventListener('scroll', onSweep, { passive: true });
+      window.addEventListener('resize', onSweep, { passive: true });
 
       Array.prototype.forEach.call(revealTargets, function (node) {
-        /* Anything already within the first screen arrives with the page, so
-           it should not animate after the reader has started reading. This
-           also keeps every measured element (the audience heroes, the quiz
-           shell and its first answer) out of the reveal system entirely. */
-        if (node.getBoundingClientRect().top < window.innerHeight * 0.85) return;
+        /* Content inside a closed pull-down has no box on screen yet; it joins
+           the reveal when the chapter opens. Everything else already on
+           screen at load stays still: the first view is complete immediately,
+           and only content the reader scrolls to fades in. */
+        var inClosedDetails = node.closest && node.closest('details:not([open])');
+        if (!inClosedDetails && node.getBoundingClientRect().top < window.innerHeight) return;
 
-        /* A group arrives as a short run: each revealed sibling is delayed by
-           its place in the run, capped so a long table does not crawl. */
+        /* A group arrives as one eased run: each revealed sibling is delayed
+           by its place in the run, capped so a long list does not crawl. */
         var earlier = 0;
         var previous = node.previousElementSibling;
         while (previous) {
@@ -137,8 +194,9 @@
           previous = previous.previousElementSibling;
         }
         node.classList.add('reveal-target');
+        pending.push(node);
         if (earlier) {
-          node.style.setProperty('--reveal-delay', Math.min(earlier, 6) * 55 + 'ms');
+          node.style.setProperty('--reveal-delay', Math.min(earlier, 5) * 45 + 'ms');
         }
         revealObserver.observe(node);
       });
@@ -215,8 +273,13 @@
 
 
   function setToolStatus(button, message) {
-    var tools = button.closest('.result-tools');
-    var status = tools ? tools.querySelector('.result-tool-status') : null;
+    var scope = button.parentElement;
+    var status = null;
+    while (scope && scope !== document.body) {
+      status = scope.querySelector('.result-tool-status');
+      if (status) break;
+      scope = scope.parentElement;
+    }
     if (status) status.textContent = message;
   }
 
@@ -245,7 +308,7 @@
     var copy = event.target.closest('[data-result-copy]');
     var email = event.target.closest('[data-result-email]');
     if (!copy && !email) return;    var button = copy || email;
-    var scope = button.closest('.quiz-results, .in-college-result, .faculty-result, .leaders-results, .policymakers-results');
+    var scope = button.closest('.quiz-results, .in-college-result, .faculty-result, .leaders-results, .policymakers-results, .counselors-result');
     var source = scope ? scope.querySelector('.result-copy-source') : null;
     if (!source) return;
     var text = source.textContent.trim();
@@ -271,7 +334,11 @@
     try {
       var raw = window.localStorage ? window.localStorage.getItem(key) : null;
       var saved = raw ? JSON.parse(raw) : null;
-      slug = saved ? (saved.outcome || saved.result || null) : null;
+      if (saved && Array.isArray(saved.results)) {
+        slug = saved.results.join('|') || null;
+      } else {
+        slug = saved ? (saved.outcome || saved.result || null) : null;
+      }
     } catch (error) {
       slug = null;
     }

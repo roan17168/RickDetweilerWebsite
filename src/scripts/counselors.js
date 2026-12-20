@@ -494,6 +494,11 @@
       share.addEventListener('click', function () {
         var status = app.querySelector('.result-tool-status');
         var url = String(root.location.href).split('#')[0] + '#result=' + result.key;
+        try {
+          root.history.replaceState(null, '', '#result=' + result.key);
+        } catch (error) {
+          // The result still shows for this view.
+        }
         if (root.navigator && root.navigator.clipboard && root.navigator.clipboard.writeText) {
           root.navigator.clipboard.writeText(url).then(function () {
             if (status) status.textContent = 'Link copied. It reopens this result.';

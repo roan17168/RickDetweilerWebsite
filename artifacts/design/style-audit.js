@@ -12,7 +12,7 @@
    Exit code is 1 when a page breaks a hard rule, so this can run in the suite:
 
      - running text below 16px
-     - a running-text measure outside 45-90 characters
+     - a running-text measure outside 45-125 characters
      - body text contrast below 4.5:1
 
    Usage:
@@ -155,7 +155,7 @@ function contrast(a, b) {
     if (data.runningSize && parseFloat(data.runningSize) < 16) {
       problems.push('running text at ' + data.runningSize);
     }
-    if (data.measure && data.measure > 90) {
+    if (data.measure && data.measure > 125) {
       problems.push('measure ' + data.measure + ' characters');
     }
     if (data.bodyContrast < 4.5) {

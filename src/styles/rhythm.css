@@ -950,9 +950,10 @@ body main .scorecard-tabs button[aria-selected="true"] {
 
 /* -------------------------------------------------------- 9. QUIZ CARD */
 
-/* The quiz is a compact, centred printed form: the card is as wide as its
-   own measure (56rem) instead of running to 1140px around an 864px column,
-   so the question, answers, progress rail and footer all share one edge. */
+/* The quiz card spans the same full rail as the chapter boxes and the
+   right-hand sidebar (chapters + sidebar together = --container), so on
+   every perspective page the quiz, the note card under it, the expandable
+   boxes and the sidebar all share one overall width and one left/right edge. */
 body main .audience-quiz-section {
   background: var(--paper) !important;
   padding-top: clamp(0.9rem, 1.2vw, 1.1rem) !important;
@@ -961,7 +962,7 @@ body main .audience-quiz-section {
 
 body main .audience-quiz-shell {
   width: 100% !important;
-  max-width: 56rem !important;
+  max-width: var(--container) !important;
   margin-inline: auto !important;
   overflow: hidden;
   border: 1px solid #ddd7c8 !important;
@@ -1277,6 +1278,105 @@ body main .privacy-hero .privacy-effective {
   margin-top: 0.6rem;
   color: var(--muted);
   font-size: 0.95rem;
+}
+
+/* ==========================================================================
+   CONSISTENCY PASS — masthead lockup, centered note cards, full-width reads
+   ========================================================================== */
+
+/* 1. Masthead. The two brand lines were separated by the generic 0.7rem gap
+   and the gold rule stood a fixed 30px tall. Close the row gap so the name
+   and program line sit together, and let the rule stretch the full height of
+   the two condensed lines. */
+body .brand {
+  row-gap: 0 !important;
+  column-gap: 0.55rem !important;
+  line-height: 1.04 !important;
+}
+
+body .brand-name {
+  line-height: 1.04 !important;
+}
+
+body .brand-tag {
+  margin-top: 0.08rem !important;
+  line-height: 1.12 !important;
+}
+
+body .brand::before {
+  grid-row: 1 / span 2 !important;
+  align-self: stretch !important;
+  height: auto !important;
+  min-height: 100% !important;
+}
+
+@media (min-width: 1081px) and (max-width: 1160px) {
+  body .brand {
+    row-gap: 0 !important;
+  }
+}
+
+/* 2. The note card directly after the quiz shares the quiz card's full rail
+   width (--container), so the quiz, the note card, the expandable boxes and
+   the sidebar all line up on the same left and right edges across every
+   perspective page. */
+body main .audience-note-section > .container {
+  max-width: var(--container) !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+body main .audience-note-section .audience-top-panel {
+  max-width: none !important;
+  width: 100% !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
+/* 3. Long reads with the right-hand page outline: every block uses the full
+   column beside that outline. Chapter boxes, pull-outs, tables, figures and
+   prose share one edge, so the boxes match the table above them instead of
+   stopping a fifth of the rail short. */
+@media (min-width: 861px) {
+  body main.margin-outline-host .reading-body > * {
+    max-width: none !important;
+  }
+
+  body main.margin-outline-host .reading-body
+    :is(p, li, .pull-quote, .pull-quote p, .pullout-body > p, .callout > p,
+        .research-lead > p, .research-section > p) {
+    max-width: none !important;
+  }
+}
+
+/* 4. Understanding College: the "under the headline" shortcut centers
+   vertically in the right column like the brass plates on the other pages,
+   rather than sitting at the bottom of the hero. */
+@media (min-width: 981px) {
+  body main .understanding-hero > .container > .under-headline {
+    align-self: center !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+  }
+}
+
+/* 5. Privacy: the kit asks for one reading column of about 68 characters
+   with no sidebar. Center that column on the page and let its text, shaded
+   summary box and section rules all share the same width, matching the
+   reading rhythm of About and the guides. */
+body main .reading-body.privacy-body {
+  width: min(calc(100% - (var(--edge) * 2)), var(--measure)) !important;
+  max-width: var(--measure) !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+body main .privacy-body > * {
+  max-width: none !important;
+}
+
+body main .privacy-body :is(p, li) {
+  max-width: none !important;
 }
 
 @media print {

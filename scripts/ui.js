@@ -580,18 +580,22 @@
     });
   });
 
-  document.querySelectorAll('[data-notes-open]').forEach(function (button) {
-    button.addEventListener('click', function (event) {
+  /* Delegated so source notes injected after the quiz runs (result text,
+     "Other research agrees" pullouts, counselor notes) open the sources
+     panel too. Static links keep working, and dynamically rendered ones
+     are covered without rebinding. */
+  document.addEventListener('click', function (event) {
+    var openButton = event.target && event.target.closest ? event.target.closest('[data-notes-open]') : null;
+    if (openButton) {
       event.preventDefault();
-      openNotes(button.getAttribute('data-note-target'));
-    });
-  });
-
-  document.querySelectorAll('[data-note]').forEach(function (link) {
-    link.addEventListener('click', function (event) {
+      openNotes(openButton.getAttribute('data-note-target'));
+      return;
+    }
+    var noteLink = event.target && event.target.closest ? event.target.closest('[data-note]') : null;
+    if (noteLink) {
       event.preventDefault();
-      openNotes(link.getAttribute('data-note'));
-    });
+      openNotes(noteLink.getAttribute('data-note'));
+    }
   });
 
   if (closeButton) closeButton.addEventListener('click', closeNotes);
